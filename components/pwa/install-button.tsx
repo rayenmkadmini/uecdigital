@@ -82,7 +82,7 @@ function guideSteps(platform: InstallPlatform, browser: InstallBrowser): { title
  * it never does nothing. Hidden when already running as the installed app.
  */
 export function InstallAppButton({ variant = "header", className, onDone }: { variant?: Variant; className?: string; onDone?: () => void }) {
-  const { canPrompt, isInstalled, platform, browser, promptInstall } = usePwa();
+  const { canPrompt, isInstalled, platform, browser, promptInstall, diagnostics } = usePwa();
   const { t } = useTranslation();
   const [guide, setGuide] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -190,6 +190,7 @@ export function InstallAppButton({ variant = "header", className, onDone }: { va
           <Button className="w-full" onClick={() => setGuide(false)}>
             Compris
           </Button>
+          <p className="text-[10px] text-slate-500 text-center leading-relaxed select-all">{guide ? diagnostics() : ""}</p>
         </div>
       </Modal>
     </>
