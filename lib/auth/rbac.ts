@@ -1,6 +1,7 @@
 import { cache } from "react";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import { isSchemaError } from "@/lib/supabase/errors";
 import type { User } from "@supabase/supabase-js";
 
 /**
@@ -132,6 +133,8 @@ export const getCurrentProfile = cache(async (): Promise<AuthenticatedUserContex
       .eq("is_active", true),
   ]);
 
+  // Application deployed before its database migration: explain instead of failing.
+  if (isSchemaError(profileErr)) redirect("/maintenance");
   if (profileErr || !dbProfile) return null;
   const rawProfile = dbProfile as unknown as RawProfile;
   if (!rawProfile.is_active) return null;
@@ -180,7 +183,12 @@ export async function requireUser(): Promise<User> {
 /** Server Component Guard: requires an authenticated user with an active profile. */
 export async function requireProfile(): Promise<AuthenticatedUserContext> {
   const context = await getCurrentProfile();
-  if (!context) redirect("/login");
+  if (!context) {
+    // Signed in but no usable profile (deactivated / missing): end the session,
+    // otherwise /login would bounce back to /dashboard forever.
+    const user = await getCurrentUser();
+    redirect(user ? "/auth/signout?reason=account_inactive" : "/login");
+  }
   return context;
 }
 

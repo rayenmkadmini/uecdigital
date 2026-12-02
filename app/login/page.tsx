@@ -13,14 +13,20 @@ import { Mail, Lock, Eye, EyeOff, ShieldAlert, ArrowRight, ExternalLink } from "
 function LoginForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const redirectPath = searchParams.get("redirect") || "/dashboard";
+  // Only same-site paths are accepted (prevents open redirects via ?redirect=https://…)
+  const requested = searchParams.get("redirect");
+  const redirectPath = requested && requested.startsWith("/") && !requested.startsWith("//") && !requested.startsWith("/\\") ? requested : "/dashboard";
+  const initialError =
+    searchParams.get("error") === "account_inactive"
+      ? "Votre compte est désactivé ou n'a pas encore de profil. Contactez un administrateur de la plateforme."
+      : null;
   const { t } = useTranslation();
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
-  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [errorMessage, setErrorMessage] = useState<string | null>(initialError);
 
   const supabase = createClient();
 
