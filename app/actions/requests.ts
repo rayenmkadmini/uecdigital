@@ -3,7 +3,7 @@
 import { z } from "zod";
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
-import { requireProfile, AuthorizationError } from "@/lib/auth/rbac";
+import { requireProfile, AuthorizationError, isExecutiveRole } from "@/lib/auth/rbac";
 import {
   type RequestCategory,
   type RequestPriority,
@@ -146,7 +146,7 @@ export async function updateRequestStatusAction(
       return { success: false, message: "Demande introuvable" };
     }
 
-    const isSuperAdmin = profile.role === "SUPER_ADMIN";
+    const isSuperAdmin = isExecutiveRole(profile.role);
     const isTargetCoord = profile.role === "COORDINATOR" && department?.id === req.target_department_id;
     const isRequester = req.requester_id === user.id;
 
@@ -244,7 +244,7 @@ export async function convertRequestToTaskAction(requestId: string): Promise<Act
       return { success: false, message: "Cette demande a déjà été convertie en tâche." };
     }
 
-    const isSuperAdmin = profile.role === "SUPER_ADMIN";
+    const isSuperAdmin = isExecutiveRole(profile.role);
     const isTargetCoord = profile.role === "COORDINATOR" && department?.id === req.target_department_id;
 
     if (!isSuperAdmin && !isTargetCoord) {
@@ -337,7 +337,7 @@ export async function deleteServiceRequestAction(requestId: string): Promise<Act
       return { success: false, message: "Demande introuvable" };
     }
 
-    const isSuperAdmin = profile.role === "SUPER_ADMIN";
+    const isSuperAdmin = isExecutiveRole(profile.role);
     const isRequester = req.requester_id === user.id && req.status === "NEW";
 
     if (!isSuperAdmin && !isRequester) {

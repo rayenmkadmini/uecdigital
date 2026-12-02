@@ -225,7 +225,7 @@ export function MediaView({ initialFiles, departments, userRole }: MediaViewProp
             variant="primary"
             size="sm"
             onClick={() => setIsUploadOpen(true)}
-            className="bg-uec-red hover:bg-uec-red/90 text-white"
+            className="bg-uec-red hover:bg-uec-red/90 text-on-accent"
           >
             <UploadCloud size={16} className="mr-1.5" />
             Importer un Asset
@@ -293,7 +293,7 @@ export function MediaView({ initialFiles, departments, userRole }: MediaViewProp
                 placeholder="Rechercher par titre ou nom de fichier..."
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                className="w-full bg-[#111827] text-xs text-white placeholder-slate-500 rounded-lg pl-9 pr-3 py-2 border border-[#1F2937] focus:border-uec-blue focus:outline-none rtl:pl-3 rtl:pr-9"
+                className="w-full bg-uec-surface text-xs text-white placeholder-slate-500 rounded-lg pl-9 pr-3 py-2 border border-uec-border focus:border-uec-blue focus:outline-none rtl:pl-3 rtl:pr-9"
               />
             </div>
 
@@ -301,7 +301,7 @@ export function MediaView({ initialFiles, departments, userRole }: MediaViewProp
             <select
               value={categoryFilter}
               onChange={(e) => setCategoryFilter(e.target.value)}
-              className="bg-[#111827] text-xs text-white rounded-lg px-3 py-2 border border-[#1F2937] focus:border-uec-blue focus:outline-none"
+              className="bg-uec-surface text-xs text-white rounded-lg px-3 py-2 border border-uec-border focus:border-uec-blue focus:outline-none"
             >
               <option value="ALL">Toutes catégories</option>
               <option value="BRANDING">Identité & Branding</option>
@@ -317,7 +317,7 @@ export function MediaView({ initialFiles, departments, userRole }: MediaViewProp
             <select
               value={deptFilter}
               onChange={(e) => setDeptFilter(e.target.value)}
-              className="bg-[#111827] text-xs text-white rounded-lg px-3 py-2 border border-[#1F2937] focus:border-uec-blue focus:outline-none"
+              className="bg-uec-surface text-xs text-white rounded-lg px-3 py-2 border border-uec-border focus:border-uec-blue focus:outline-none"
             >
               <option value="ALL">Tous les Pôles</option>
               {departments.map((d) => (
@@ -333,7 +333,7 @@ export function MediaView({ initialFiles, departments, userRole }: MediaViewProp
               onClick={() => setActiveTab("grid")}
               className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors ${
                 activeTab === "grid"
-                  ? "bg-uec-red text-white"
+                  ? "bg-uec-red text-on-accent"
                   : "bg-slate-800 text-slate-400 hover:text-white"
               }`}
             >
@@ -343,7 +343,7 @@ export function MediaView({ initialFiles, departments, userRole }: MediaViewProp
               onClick={() => setActiveTab("list")}
               className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors ${
                 activeTab === "list"
-                  ? "bg-uec-red text-white"
+                  ? "bg-uec-red text-on-accent"
                   : "bg-slate-800 text-slate-400 hover:text-white"
               }`}
             >
@@ -379,7 +379,7 @@ export function MediaView({ initialFiles, departments, userRole }: MediaViewProp
                 {/* Thumbnail Preview Area */}
                 <div
                   onClick={() => setPreviewItem(file)}
-                  className="h-36 bg-[#0B1020] relative flex items-center justify-center p-3 cursor-pointer overflow-hidden border-b border-[#1F2937]"
+                  className="h-36 bg-uec-bg relative flex items-center justify-center p-3 cursor-pointer overflow-hidden border-b border-uec-border"
                 >
                   {isImage ? (
                     <Image
@@ -409,7 +409,7 @@ export function MediaView({ initialFiles, departments, userRole }: MediaViewProp
                     <p className="text-[10px] text-slate-400 truncate">{file.file_name}</p>
                   </div>
 
-                  <div className="flex items-center justify-between text-[10px] text-slate-400 pt-1 border-t border-[#1F2937]">
+                  <div className="flex items-center justify-between text-[10px] text-slate-400 pt-1 border-t border-uec-border">
                     <span className="text-uec-cyan font-medium truncate max-w-[100px]">
                       {CATEGORY_LABELS[file.category]}
                     </span>
@@ -462,14 +462,14 @@ export function MediaView({ initialFiles, departments, userRole }: MediaViewProp
         </div>
       ) : (
         <Card>
-          <div className="divide-y divide-[#1F2937]">
+          <div className="divide-y divide-uec-border">
             {filteredFiles.map((file) => (
               <div
                 key={file.id}
                 className="p-3.5 hover:bg-slate-800/30 transition-colors flex items-center justify-between gap-4 text-xs"
               >
                 <div className="flex items-center gap-3 min-w-0">
-                  <div className="w-10 h-10 rounded-lg bg-[#0B1020] border border-[#1F2937] flex items-center justify-center shrink-0">
+                  <div className="w-10 h-10 rounded-lg bg-uec-bg border border-uec-border flex items-center justify-center shrink-0">
                     {file.mime_type.startsWith("image/") ? (
                       <FileImage size={20} className="text-uec-cyan" />
                     ) : file.mime_type.startsWith("video/") ? (
@@ -499,7 +499,7 @@ export function MediaView({ initialFiles, departments, userRole }: MediaViewProp
                 <div className="flex items-center gap-2 shrink-0">
                   <button
                     onClick={() => handleCopyLink(file.url)}
-                    className="p-1.5 rounded-lg border border-[#1F2937] bg-[#111827] text-slate-400 hover:text-white"
+                    className="p-1.5 rounded-lg border border-uec-border bg-uec-surface text-slate-400 hover:text-white"
                     title="Copier le lien"
                   >
                     <Copy size={13} />
@@ -509,7 +509,7 @@ export function MediaView({ initialFiles, departments, userRole }: MediaViewProp
                     download={file.file_name}
                     target="_blank"
                     rel="noreferrer"
-                    className="p-1.5 rounded-lg border border-[#1F2937] bg-[#111827] text-slate-400 hover:text-white"
+                    className="p-1.5 rounded-lg border border-uec-border bg-uec-surface text-slate-400 hover:text-white"
                     title="Télécharger"
                   >
                     <Download size={13} />
@@ -521,7 +521,7 @@ export function MediaView({ initialFiles, departments, userRole }: MediaViewProp
                           setEditingFile(file);
                           setIsEditOpen(true);
                         }}
-                        className="p-1.5 rounded-lg border border-[#1F2937] bg-[#111827] text-slate-400 hover:text-white"
+                        className="p-1.5 rounded-lg border border-uec-border bg-uec-surface text-slate-400 hover:text-white"
                         title="Modifier"
                       >
                         <Edit2 size={13} />
@@ -529,7 +529,7 @@ export function MediaView({ initialFiles, departments, userRole }: MediaViewProp
                       <button
                         onClick={() => setDeleteTarget(file)}
                         disabled={isPending}
-                        className="p-1.5 rounded-lg border border-[#1F2937] bg-[#111827] text-slate-400 hover:text-rose-400"
+                        className="p-1.5 rounded-lg border border-uec-border bg-uec-surface text-slate-400 hover:text-rose-400"
                         title="Supprimer"
                       >
                         <Trash2 size={13} />
@@ -546,7 +546,7 @@ export function MediaView({ initialFiles, departments, userRole }: MediaViewProp
       {/* Upload Modal */}
       {isUploadOpen && (
         <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4 animate-in fade-in duration-150">
-          <div className="bg-[#0e0e12] border border-white/10 rounded-2xl w-full max-w-lg shadow-2xl shadow-black/90 p-6 relative">
+          <div className="bg-uec-bg border border-white/10 rounded-2xl w-full max-w-lg shadow-2xl shadow-black/90 p-6 relative">
             <button
               onClick={() => setIsUploadOpen(false)}
               className="absolute top-4 right-4 rtl:right-auto rtl:left-4 p-1 rounded-lg text-slate-400 hover:text-white hover:bg-white/5 transition-colors focus:outline-none focus:ring-2 focus:ring-uec-blue"
@@ -575,7 +575,7 @@ export function MediaView({ initialFiles, departments, userRole }: MediaViewProp
                       if (!uploadTitle) setUploadTitle(f.name.replace(/\.[^/.]+$/, ""));
                     }
                   }}
-                  className="w-full text-xs text-slate-300 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-uec-red file:text-white hover:file:bg-red-700 cursor-pointer bg-[#0B1020] p-2 rounded-lg border border-[#1F2937]"
+                  className="w-full text-xs text-slate-300 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-uec-red file:text-white hover:file:bg-red-700 cursor-pointer bg-uec-bg p-2 rounded-lg border border-uec-border"
                 />
               </div>
 
@@ -599,7 +599,7 @@ export function MediaView({ initialFiles, departments, userRole }: MediaViewProp
                   <select
                     value={uploadCategory}
                     onChange={(e) => setUploadCategory(e.target.value as MediaCategory)}
-                    className="w-full bg-[#0B1020] text-xs text-white rounded-lg px-3 py-2 border border-[#1F2937] focus:border-uec-blue focus:outline-none"
+                    className="w-full bg-uec-bg text-xs text-white rounded-lg px-3 py-2 border border-uec-border focus:border-uec-blue focus:outline-none"
                   >
                     <option value="BRANDING">Identité & Branding</option>
                     <option value="PHOTO">Photos & Couvertures</option>
@@ -618,7 +618,7 @@ export function MediaView({ initialFiles, departments, userRole }: MediaViewProp
                   <select
                     value={uploadDeptId}
                     onChange={(e) => setUploadDeptId(e.target.value)}
-                    className="w-full bg-[#0B1020] text-xs text-white rounded-lg px-3 py-2 border border-[#1F2937] focus:border-uec-blue focus:outline-none"
+                    className="w-full bg-uec-bg text-xs text-white rounded-lg px-3 py-2 border border-uec-border focus:border-uec-blue focus:outline-none"
                   >
                     <option value="">Tous les Pôles (Partagé)</option>
                     {departments.map((d) => (
@@ -644,7 +644,7 @@ export function MediaView({ initialFiles, departments, userRole }: MediaViewProp
                   variant="primary"
                   size="sm"
                   disabled={isUploading || !uploadFile}
-                  className="bg-uec-red hover:bg-uec-red/90 text-white"
+                  className="bg-uec-red hover:bg-uec-red/90 text-on-accent"
                 >
                   {isUploading ? "Téléversement..." : "Confirmer l'Import"}
                 </Button>
@@ -678,7 +678,7 @@ export function MediaView({ initialFiles, departments, userRole }: MediaViewProp
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="bg-[#0e0e12] border border-white/10 rounded-2xl max-w-3xl w-full p-4 overflow-hidden relative shadow-2xl"
+            className="bg-uec-bg border border-white/10 rounded-2xl max-w-3xl w-full p-4 overflow-hidden relative shadow-2xl"
           >
             <button
               onClick={() => setPreviewItem(null)}
@@ -710,7 +710,7 @@ export function MediaView({ initialFiles, departments, userRole }: MediaViewProp
                     download={previewItem.file_name}
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-uec-red text-white text-xs font-semibold"
+                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-uec-red text-on-accent text-xs font-semibold"
                   >
                     <Download size={14} />
                     <span>Télécharger le document</span>

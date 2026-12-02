@@ -3,7 +3,7 @@
 import { z } from "zod";
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
-import { requireProfile, AuthorizationError } from "@/lib/auth/rbac";
+import { requireProfile, AuthorizationError, isExecutiveRole } from "@/lib/auth/rbac";
 
 const UuidSchema = z.string().uuid("ID de notification invalide");
 
@@ -114,8 +114,8 @@ export async function sendBroadcastNotificationAction(
 ): Promise<ActionResponse> {
   try {
     const { user, profile } = await requireProfile();
-    if (profile.role !== "SUPER_ADMIN") {
-      throw new AuthorizationError("Action réservée aux Super Administrateurs");
+    if (!isExecutiveRole(profile.role)) {
+      throw new AuthorizationError("Action réservée à la direction");
     }
 
     const validTitle = z.string().min(2).max(100).safeParse(title);
@@ -160,5 +160,21 @@ export async function sendBroadcastNotificationAction(
     return { success: true, message: `Notification diffusée à ${users.length} membres actifs.` };
   } catch (err: any) {
     return { success: false, message: err.message || "Erreur interne" };
+  }
+}
+
+/**
+ * Lazily triggers the deadline scan (deadline approaching / overdue / late decisions).
+ * Throttled in the database (10 minutes), safe to call on every page load.
+ */
+export async function runDeadlineScanAction(): Promise<ActionResponse<number>> {
+  try {
+    await requireProfile();
+    const supabase = await createClient();
+    const { data, error } = await supabase.rpc("run_deadline_scan", { p_force: false });
+    if (error) return { success: false, message: error.message };
+    return { success: true, message: "ok", data: data ?? 0 };
+  } catch (err: any) {
+    return { success: false, message: err?.message || "scan error" };
   }
 }

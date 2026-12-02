@@ -44,7 +44,7 @@ export const Select = React.forwardRef<HTMLSelectElement, SelectProps>(
             ref={ref}
             aria-invalid={!!error}
             className={cn(
-              "w-full appearance-none bg-[#111827] text-slate-100 text-xs sm:text-sm rounded-lg border border-[#1F2937] hover:border-slate-700 focus:border-uec-blue focus:ring-1 focus:ring-uec-blue focus:outline-none transition-all duration-150 py-2.5 px-3 pr-9 rtl:pr-3 rtl:pl-9 disabled:opacity-50 disabled:cursor-not-allowed",
+              "w-full appearance-none bg-uec-surface text-slate-100 text-xs sm:text-sm rounded-lg border border-uec-border hover:border-slate-700 focus:border-uec-blue focus:ring-1 focus:ring-uec-blue focus:outline-none transition-all duration-150 py-2.5 px-3 pr-9 rtl:pr-3 rtl:pl-9 disabled:opacity-50 disabled:cursor-not-allowed",
               icon ? "pl-9 rtl:pl-3 rtl:pr-9" : "",
               error ? "border-rose-500 focus:border-rose-500 focus:ring-rose-500" : "",
               className
@@ -57,7 +57,7 @@ export const Select = React.forwardRef<HTMLSelectElement, SelectProps>(
                     key={opt.value}
                     value={opt.value}
                     disabled={opt.disabled}
-                    className="bg-[#111827] text-slate-200 py-1"
+                    className="bg-uec-surface text-slate-200 py-1"
                   >
                     {opt.label}
                   </option>

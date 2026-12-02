@@ -19,11 +19,11 @@ export default function GlobalError({
   }, [error]);
 
   return (
-    <div className="min-h-screen bg-[#0B1020] flex flex-col justify-center items-center p-4 relative overflow-hidden">
+    <div className="min-h-screen bg-uec-bg flex flex-col justify-center items-center p-4 relative overflow-hidden">
       <div className="absolute top-1/3 left-1/2 -translate-x-1/2 w-[500px] h-[300px] bg-rose-600/10 rounded-full blur-[140px] pointer-events-none" />
 
       <div className="w-full max-w-md z-10 text-center space-y-6">
-        <div className="relative h-20 w-20 mx-auto rounded-2xl p-2.5 bg-[#111827] border border-[#27354F] shadow-2xl shadow-rose-900/30">
+        <div className="relative h-20 w-20 mx-auto rounded-2xl p-2.5 bg-uec-surface border border-uec-borderLight shadow-2xl shadow-rose-900/30">
           <Image
             src="/assets/uec-shield.webp"
             alt="UEC Shield"
@@ -47,7 +47,7 @@ export default function GlobalError({
         </div>
 
         {error?.digest && (
-          <div className="p-2.5 rounded-lg bg-[#0B1020]/90 border border-slate-800 text-[11px] font-mono text-slate-400">
+          <div className="p-2.5 rounded-lg bg-uec-bg/90 border border-slate-800 text-[11px] font-mono text-slate-400">
             Identifiant d'incident : <span className="text-slate-200">{error.digest}</span>
           </div>
         )}
@@ -56,7 +56,7 @@ export default function GlobalError({
           <Button
             variant="primary"
             onClick={() => reset()}
-            className="w-full sm:w-auto bg-uec-red hover:bg-uec-red/90 text-white"
+            className="w-full sm:w-auto bg-uec-red hover:bg-uec-red/90 text-on-accent"
           >
             <RotateCcw size={15} className="mr-1.5" />
             <span>Réessayer</span>

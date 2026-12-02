@@ -7,34 +7,42 @@
     "motto": "Excellence, Rigor & Digital Creativity"
   },
   "roles": {
-    "SUPER_ADMIN": "Super Administrator",
-    "COORDINATOR": "Team Coordinator",
-    "MEMBER": "Department Member"
+    "SUPER_ADMIN": "Super Admin",
+    "COORDINATOR": "Head of department",
+    "MEMBER": "Collaborator",
+    "MANAGER": "General manager"
   },
   "nav": {
     "overview": "Overview",
     "dashboard": "Dashboard",
     "projects": "Projects",
-    "tasks": "Tasks & Deliverables",
-    "approvals": "Final Approval",
+    "tasks": "Tasks & Kanban",
+    "approvals": "Approvals",
     "departments": "Departments",
-    "users": "Members & Roles",
+    "users": "Team",
     "requests": "Internal Requests",
     "media": "Media Library",
     "calendar": "Editorial Calendar",
-    "meetings": "Meetings & Minutes",
+    "meetings": "Meetings",
     "equipment": "Equipment & Loans",
     "announcements": "Announcements",
     "analytics": "Reports & Audit",
     "settings": "Settings",
-    "logout": "Sign Out"
+    "logout": "Sign Out",
+    "performance": "Performance",
+    "documents": "Documents",
+    "activity": "Activity log",
+    "notifications": "Notifications",
+    "board": "Kanban"
   },
   "sections": {
     "general": "GENERAL",
     "projects_tasks": "PROJECTS & OPERATIONS",
     "governance": "GOVERNANCE & TEAMS",
-    "resources": "RESOURCES & ASSETS",
-    "analytics_audit": "ANALYTICS & SECURITY"
+    "resources": "RESOURCES",
+    "analytics_audit": "MANAGEMENT",
+    "work": "WORK",
+    "team": "TEAM"
   },
   "auth": {
     "loginTitle": "Secure Access",
@@ -268,5 +276,10 @@
     "noAnnouncementsDesc": "Directives and updates will appear here.",
     "noRequests": "No internal requests",
     "noRequestsDesc": "All resource and purchase requests are handled."
+  },
+  "theme": {
+    "light": "Light mode",
+    "dark": "Dark mode",
+    "system": "System"
   }
 }

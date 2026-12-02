@@ -102,10 +102,10 @@ export function DataTable<T>({
       )}
 
       {/* Table Surface */}
-      <div className="rounded-2xl border border-[#1F2937] bg-[#111827]/70 backdrop-blur-md overflow-hidden shadow-xl shadow-black/40">
+      <div className="rounded-2xl border border-uec-border bg-uec-surface/70 backdrop-blur-md overflow-hidden shadow-xl shadow-black/40">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs text-slate-300">
-            <thead className="bg-[#0B1020]/90 text-[11px] font-semibold uppercase tracking-wider text-slate-400 border-b border-[#1F2937]">
+            <thead className="bg-uec-bg/90 text-[11px] font-semibold uppercase tracking-wider text-slate-400 border-b border-uec-border">
               <tr>
                 {columns.map((col) => (
                   <th
@@ -136,7 +136,7 @@ export function DataTable<T>({
                 ))}
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#1F2937]/50">
+            <tbody className="divide-y divide-uec-border/50">
               {paginatedData.length > 0 ? (
                 paginatedData.map((item) => (
                   <tr
@@ -166,7 +166,7 @@ export function DataTable<T>({
 
         {/* Pagination footer */}
         {totalPages > 1 && (
-          <div className="flex items-center justify-between px-4 py-3 border-t border-[#1F2937] bg-[#0B1020]/40 text-xs text-slate-400">
+          <div className="flex items-center justify-between px-4 py-3 border-t border-uec-border bg-uec-bg/40 text-xs text-slate-400">
             <span>
               Page <strong className="text-white">{currentPage}</strong> sur{" "}
               <strong className="text-white">{totalPages}</strong> ({filteredData.length} éléments)
@@ -175,14 +175,14 @@ export function DataTable<T>({
               <button
                 disabled={currentPage === 1}
                 onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
-                className="px-2.5 py-1 rounded-md bg-[#111827] border border-[#1F2937] hover:bg-white/5 text-slate-300 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+                className="px-2.5 py-1 rounded-md bg-uec-surface border border-uec-border hover:bg-white/5 text-slate-300 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
               >
                 Précédent
               </button>
               <button
                 disabled={currentPage === totalPages}
                 onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
-                className="px-2.5 py-1 rounded-md bg-[#111827] border border-[#1F2937] hover:bg-white/5 text-slate-300 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+                className="px-2.5 py-1 rounded-md bg-uec-surface border border-uec-border hover:bg-white/5 text-slate-300 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
               >
                 Suivant
               </button>

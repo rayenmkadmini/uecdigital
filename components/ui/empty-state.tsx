@@ -36,14 +36,14 @@ export function EmptyState({
   return (
     <div
       className={cn(
-        "relative bg-[#0e0e12]/70 border border-dashed border-white/10 rounded-2xl p-8 lg:p-12 text-center flex flex-col items-center justify-center space-y-4 backdrop-blur-sm shadow-xl shadow-black/20",
+        "relative bg-uec-bg/70 border border-dashed border-white/10 rounded-2xl p-8 lg:p-12 text-center flex flex-col items-center justify-center space-y-4 backdrop-blur-sm shadow-xl shadow-black/20",
         className
       )}
     >
       {/* Icon halo */}
       {Icon && (
         <div className="relative">
-          <div className="h-16 w-16 rounded-2xl bg-gradient-to-b from-[#172033] to-[#0B1020] border border-white/10 shadow-lg shadow-black/50 flex items-center justify-center text-slate-400">
+          <div className="h-16 w-16 rounded-2xl bg-gradient-to-b from-uec-elevated to-uec-bg border border-white/10 shadow-lg shadow-black/50 flex items-center justify-center text-slate-400">
             {typeof Icon === "function" ? (
               <Icon size={30} className="text-slate-400" />
             ) : (

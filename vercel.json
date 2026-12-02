@@ -4,5 +4,14 @@
   "buildCommand": "npm run build",
   "installCommand": "npm install",
   "cleanUrls": true,
-  "regions": ["fra1", "cdg1"]
+  "regions": [
+    "fra1",
+    "cdg1"
+  ],
+  "crons": [
+    {
+      "path": "/api/cron/deadlines",
+      "schedule": "0 6 * * *"
+    }
+  ]
 }

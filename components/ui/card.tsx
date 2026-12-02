@@ -11,7 +11,7 @@ export function Card({
   return (
     <div
       className={cn(
-        "bg-[#111827] border border-[#1F2937] rounded-xl shadow-lg shadow-black/40 overflow-hidden",
+        "bg-uec-surface border border-uec-border rounded-xl shadow-lg shadow-black/40 overflow-hidden",
         className
       )}
       {...props}
@@ -29,7 +29,7 @@ export function CardHeader({
   return (
     <div
       className={cn(
-        "p-5 border-b border-[#1F2937]/80 flex items-center justify-between",
+        "p-5 border-b border-uec-border/80 flex items-center justify-between",
         className
       )}
       {...props}
@@ -89,7 +89,7 @@ export function CardFooter({
   return (
     <div
       className={cn(
-        "p-4 bg-[#0E1526]/50 border-t border-[#1F2937]/80 flex items-center justify-between",
+        "p-4 bg-uec-bg/50 border-t border-uec-border/80 flex items-center justify-between",
         className
       )}
       {...props}

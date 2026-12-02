@@ -280,7 +280,7 @@ export function RequestsView({ initialRequests, departments, userRole }: Request
           onClick={() => setIsCreateOpen(true)}
           variant="primary"
           size="sm"
-          className="flex items-center gap-1.5 bg-uec-red hover:bg-uec-red/90 text-white"
+          className="flex items-center gap-1.5 bg-uec-red hover:bg-uec-red/90 text-on-accent"
         >
           <Plus size={16} />
           <span>Nouvelle Demande</span>
@@ -329,7 +329,7 @@ export function RequestsView({ initialRequests, departments, userRole }: Request
             <select
               value={categoryFilter}
               onChange={(e) => setCategoryFilter(e.target.value)}
-              className="bg-[#0B1020] text-xs text-white rounded-lg px-3 py-2 border border-[#1F2937] focus:border-uec-blue focus:outline-none"
+              className="bg-uec-bg text-xs text-white rounded-lg px-3 py-2 border border-uec-border focus:border-uec-blue focus:outline-none"
             >
               <option value="ALL">Toutes les Catégories</option>
               {Object.entries(CATEGORY_LABELS).map(([key, label]) => (
@@ -342,7 +342,7 @@ export function RequestsView({ initialRequests, departments, userRole }: Request
             <select
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value)}
-              className="bg-[#0B1020] text-xs text-white rounded-lg px-3 py-2 border border-[#1F2937] focus:border-uec-blue focus:outline-none"
+              className="bg-uec-bg text-xs text-white rounded-lg px-3 py-2 border border-uec-border focus:border-uec-blue focus:outline-none"
             >
               <option value="ALL">Tous les Statuts</option>
               <option value="NEW">Nouveau</option>
@@ -370,7 +370,7 @@ export function RequestsView({ initialRequests, departments, userRole }: Request
         />
       ) : (
         <Card>
-          <div className="divide-y divide-[#1F2937]">
+          <div className="divide-y divide-uec-border">
             {filteredRequests.map((req) => {
               const statusCfg = STATUS_CONFIG[req.status] || {
                 label: req.status,
@@ -492,7 +492,7 @@ export function RequestsView({ initialRequests, departments, userRole }: Request
       {/* New Request Modal */}
       {isCreateOpen && (
         <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4 animate-in fade-in duration-150">
-          <div className="bg-[#0e0e12] border border-white/10 rounded-2xl w-full max-w-lg shadow-2xl shadow-black/90 p-6 relative">
+          <div className="bg-uec-bg border border-white/10 rounded-2xl w-full max-w-lg shadow-2xl shadow-black/90 p-6 relative">
             <button
               onClick={() => setIsCreateOpen(false)}
               className="absolute top-4 right-4 rtl:right-auto rtl:left-4 p-1 rounded-lg text-slate-400 hover:text-white hover:bg-white/5 transition-colors focus:outline-none focus:ring-2 focus:ring-uec-blue"
@@ -529,7 +529,7 @@ export function RequestsView({ initialRequests, departments, userRole }: Request
                     onChange={(e) =>
                       setFormData({ ...formData, category: e.target.value as RequestCategory })
                     }
-                    className="w-full bg-[#0B1020] text-xs text-white rounded-lg px-3 py-2 border border-[#1F2937] focus:border-uec-blue focus:outline-none"
+                    className="w-full bg-uec-bg text-xs text-white rounded-lg px-3 py-2 border border-uec-border focus:border-uec-blue focus:outline-none"
                   >
                     <option value="DESIGN">Créatif & Design</option>
                     <option value="VIDEO">Audiovisuel & Montage</option>
@@ -551,7 +551,7 @@ export function RequestsView({ initialRequests, departments, userRole }: Request
                     onChange={(e) =>
                       setFormData({ ...formData, target_department_id: e.target.value })
                     }
-                    className="w-full bg-[#0B1020] text-xs text-white rounded-lg px-3 py-2 border border-[#1F2937] focus:border-uec-blue focus:outline-none"
+                    className="w-full bg-uec-bg text-xs text-white rounded-lg px-3 py-2 border border-uec-border focus:border-uec-blue focus:outline-none"
                   >
                     {departments.map((d) => (
                       <option key={d.id} value={d.id}>
@@ -572,7 +572,7 @@ export function RequestsView({ initialRequests, departments, userRole }: Request
                     onChange={(e) =>
                       setFormData({ ...formData, priority: e.target.value as RequestPriority })
                     }
-                    className="w-full bg-[#0B1020] text-xs text-white rounded-lg px-3 py-2 border border-[#1F2937] focus:border-uec-blue focus:outline-none"
+                    className="w-full bg-uec-bg text-xs text-white rounded-lg px-3 py-2 border border-uec-border focus:border-uec-blue focus:outline-none"
                   >
                     <option value="LOW">Faible</option>
                     <option value="MEDIUM">Moyenne</option>
@@ -603,7 +603,7 @@ export function RequestsView({ initialRequests, departments, userRole }: Request
                   value={formData.description}
                   onChange={(e) => setFormData({ ...formData, description: e.target.value })}
                   placeholder="Expliquez le contexte, les dimensions nécessaires, le texte à intégrer ou toute contrainte technique..."
-                  className="w-full bg-[#0B1020] text-xs text-white placeholder-slate-500 rounded-lg p-3 border border-[#1F2937] focus:border-uec-blue focus:outline-none"
+                  className="w-full bg-uec-bg text-xs text-white placeholder-slate-500 rounded-lg p-3 border border-uec-border focus:border-uec-blue focus:outline-none"
                 />
               </div>
 

@@ -12,15 +12,15 @@ export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElemen
 export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
   ({ className, variant = "primary", size = "md", isLoading, children, disabled, ...props }, ref) => {
     const baseStyles =
-      "inline-flex items-center justify-center font-medium transition-all duration-150 rounded-lg focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-[#0B1020] disabled:opacity-50 disabled:pointer-events-none select-none cursor-pointer";
+      "inline-flex items-center justify-center font-medium transition-all duration-150 rounded-lg focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-uec-bg disabled:opacity-50 disabled:pointer-events-none select-none cursor-pointer";
 
     const variants = {
       primary:
-        "bg-uec-red text-white hover:bg-uec-redHover shadow-lg shadow-uec-red/20 focus:ring-uec-red border border-uec-red/30",
+        "bg-uec-red text-on-accent hover:bg-uec-redHover shadow-lg shadow-uec-red/20 focus:ring-uec-red border border-uec-red/30",
       secondary:
         "bg-uec-elevated text-uec-text hover:bg-uec-surface hover:text-white border border-uec-border focus:ring-uec-blue",
       danger:
-        "bg-red-600 text-white hover:bg-red-700 shadow-md shadow-red-600/20 focus:ring-red-500",
+        "bg-red-600 text-on-accent hover:bg-red-700 shadow-md shadow-red-600/20 focus:ring-red-500",
       outline:
         "bg-transparent text-uec-text border border-uec-border hover:bg-uec-surface/60 hover:border-uec-borderLight focus:ring-uec-blue",
       ghost:

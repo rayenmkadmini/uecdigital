@@ -43,10 +43,10 @@ export default function ForgotPasswordPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#0B1020] flex flex-col justify-center items-center p-4 relative">
+    <div className="min-h-screen bg-uec-bg flex flex-col justify-center items-center p-4 relative">
       <div className="w-full max-w-md z-10 space-y-6">
         <div className="text-center space-y-2">
-          <div className="relative h-14 w-14 mx-auto rounded-xl p-2 bg-[#111827] border border-[#27354F]">
+          <div className="relative h-14 w-14 mx-auto rounded-xl p-2 bg-uec-surface border border-uec-borderLight">
             <Image
               src="/assets/uec-shield.webp"
               alt="UEC Shield"
@@ -62,7 +62,7 @@ export default function ForgotPasswordPage() {
           </p>
         </div>
 
-        <div className="bg-[#111827] border border-[#1F2937] rounded-2xl p-6 sm:p-8 shadow-2xl shadow-black/80 space-y-6">
+        <div className="bg-uec-surface border border-uec-border rounded-2xl p-6 sm:p-8 shadow-2xl shadow-black/80 space-y-6">
           {isSent ? (
             <div className="text-center space-y-4 py-4">
               <CheckCircle2 size={48} className="text-emerald-400 mx-auto" />

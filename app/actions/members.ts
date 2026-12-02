@@ -3,7 +3,7 @@
 import { z } from "zod";
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
-import { requireProfile, assertActionSuperAdmin, AuthorizationError } from "@/lib/auth/rbac";
+import { requireProfile, assertActionSuperAdmin, AuthorizationError, isExecutiveRole } from "@/lib/auth/rbac";
 import type { UserRole } from "@/lib/auth/rbac";
 
 export interface MemberActionResponse<T = any> {
@@ -14,7 +14,7 @@ export interface MemberActionResponse<T = any> {
 }
 
 const UuidSchema = z.string().uuid("Identifiant UUID invalide");
-const RoleSchema = z.enum(["SUPER_ADMIN", "COORDINATOR", "MEMBER"]);
+const RoleSchema = z.enum(["SUPER_ADMIN", "MANAGER", "COORDINATOR", "MEMBER"]);
 
 /**
  * Server Action: Assign a member to a department
@@ -34,7 +34,7 @@ export async function assignDepartmentMemberAction(
 
     const { user, profile, department } = await requireProfile();
 
-    const isSuperAdmin = profile.role === "SUPER_ADMIN";
+    const isSuperAdmin = isExecutiveRole(profile.role);
     const isDeptCoord = profile.role === "COORDINATOR" && department?.id === departmentId;
 
     if (!isSuperAdmin && !isDeptCoord) {
@@ -120,7 +120,7 @@ export async function removeDepartmentMemberAction(
 
     const { user, profile, department } = await requireProfile();
 
-    const isSuperAdmin = profile.role === "SUPER_ADMIN";
+    const isSuperAdmin = isExecutiveRole(profile.role);
     const isDeptCoord = profile.role === "COORDINATOR" && department?.id === validDept.data;
 
     if (!isSuperAdmin && !isDeptCoord) {
@@ -216,7 +216,7 @@ export async function updateMemberRoleAction(
     await (supabase.from("notifications") as any).insert({
       user_id: validUser.data,
       title: "Changement de rôle",
-      message: `Votre rôle a été mis à jour : ${validRole.data}.`,
+      message: `Votre rôle a été mis à jour : ${({ SUPER_ADMIN: "Super Admin", MANAGER: "Manager général", COORDINATOR: "Chef de département", MEMBER: "Collaborateur" } as Record<string, string>)[validRole.data]}.`,
       type: "SYSTEM",
       link: `/dashboard`,
     });

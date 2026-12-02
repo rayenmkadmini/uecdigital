@@ -52,7 +52,7 @@ export function StatCard({
   return (
     <div
       className={cn(
-        "group relative bg-[#0e0e12]/90 hover:bg-[#111827] border border-white/10 rounded-xl p-5 shadow-lg shadow-black/40 transition-all duration-300 hover:-translate-y-0.5 overflow-hidden backdrop-blur-sm",
+        "group relative bg-uec-bg/90 hover:bg-uec-surface border border-white/10 rounded-xl p-5 shadow-lg shadow-black/40 transition-all duration-300 hover:-translate-y-0.5 overflow-hidden backdrop-blur-sm",
         accentBorders[accentColor],
         className
       )}

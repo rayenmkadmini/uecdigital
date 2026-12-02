@@ -68,7 +68,7 @@ export function Modal({
     >
       <div
         className={cn(
-          "bg-[#0e0e12] border border-white/10 rounded-2xl w-full p-6 shadow-2xl shadow-black/90 relative max-h-[90vh] overflow-y-auto text-white",
+          "bg-uec-bg border border-white/10 rounded-2xl w-full p-6 shadow-2xl shadow-black/90 relative max-h-[90vh] overflow-y-auto text-white",
           maxWidthClasses[maxWidth],
           className
         )}

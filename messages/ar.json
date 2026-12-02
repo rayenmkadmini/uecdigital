@@ -7,34 +7,42 @@
     "motto": "التميز، الانضباط والإبداع الرقمي"
   },
   "roles": {
-    "SUPER_ADMIN": "المشرف العام (سوبر أدمن)",
-    "COORDINATOR": "منسق الفريق",
-    "MEMBER": "عضو الفريق"
+    "SUPER_ADMIN": "المشرف العام",
+    "COORDINATOR": "رئيس القسم",
+    "MEMBER": "متعاون",
+    "MANAGER": "المدير العام"
   },
   "nav": {
     "overview": "نظرة عامة",
     "dashboard": "لوحة القيادة",
     "projects": "المشاريع",
-    "tasks": "المهام والتسليمات",
-    "approvals": "المصادقة النهائية",
+    "tasks": "المهام وكانبان",
+    "approvals": "المصادقات",
     "departments": "الأقسام والفرق",
-    "users": "الأعضاء والأدوار",
+    "users": "الفريق",
     "requests": "الطلبات الداخلية",
     "media": "مكتبة الوسائط",
     "calendar": "التقويم التحريري",
-    "meetings": "الاجتماعات والمحاضر",
+    "meetings": "الاجتماعات",
     "equipment": "المعدات والإعارة",
     "announcements": "الإعلانات",
     "analytics": "التقارير والتدقيق",
     "settings": "الإعدادات",
-    "logout": "تسجيل الخروج"
+    "logout": "تسجيل الخروج",
+    "performance": "الأداء",
+    "documents": "الوثائق",
+    "activity": "سجل النشاط",
+    "notifications": "الإشعارات",
+    "board": "كانبان"
   },
   "sections": {
     "general": "عام",
     "projects_tasks": "المشاريع والعمليات",
     "governance": "الحوكمة والفرق",
-    "resources": "الموارد والأصول",
-    "analytics_audit": "التحليلات والأمان"
+    "resources": "الموارد",
+    "analytics_audit": "القيادة",
+    "work": "العمل",
+    "team": "الفريق"
   },
   "auth": {
     "loginTitle": "تسجيل الدخول الآمن",
@@ -268,5 +276,10 @@
     "noAnnouncementsDesc": "ستظهر التوجيهات والمستجدات الرسمية هنا.",
     "noRequests": "لا توجد طلبات داخلية",
     "noRequestsDesc": "تمت معالجة كافة طلبات الموارد والمعدات."
+  },
+  "theme": {
+    "light": "الوضع الفاتح",
+    "dark": "الوضع الداكن",
+    "system": "النظام"
   }
 }

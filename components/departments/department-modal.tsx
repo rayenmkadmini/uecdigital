@@ -134,7 +134,7 @@ export function DepartmentModal({
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="Ex: Pôle Audiovisuel & Multimédia"
-              className="w-full px-3 py-2 text-xs bg-[#111827] border border-[#27354F] rounded-lg text-white placeholder-slate-500 focus:outline-none focus:border-uec-red"
+              className="w-full px-3 py-2 text-xs bg-uec-surface border border-uec-borderLight rounded-lg text-white placeholder-slate-500 focus:outline-none focus:border-uec-red"
             />
           </div>
 
@@ -148,7 +148,7 @@ export function DepartmentModal({
               value={code}
               onChange={(e) => setCode(e.target.value.toUpperCase())}
               placeholder="Ex: AUDIOVISUEL"
-              className="w-full px-3 py-2 text-xs bg-[#111827] border border-[#27354F] rounded-lg text-white placeholder-slate-500 focus:outline-none focus:border-uec-red font-mono"
+              className="w-full px-3 py-2 text-xs bg-uec-surface border border-uec-borderLight rounded-lg text-white placeholder-slate-500 focus:outline-none focus:border-uec-red font-mono"
             />
           </div>
         </div>
@@ -162,7 +162,7 @@ export function DepartmentModal({
             value={description}
             onChange={(e) => setDescription(e.target.value)}
             placeholder="Responsable de la production vidéo, couverture live des matchs et montage..."
-            className="w-full px-3 py-2 text-xs bg-[#111827] border border-[#27354F] rounded-lg text-white placeholder-slate-500 focus:outline-none focus:border-uec-red resize-none"
+            className="w-full px-3 py-2 text-xs bg-uec-surface border border-uec-borderLight rounded-lg text-white placeholder-slate-500 focus:outline-none focus:border-uec-red resize-none"
           />
         </div>
 
@@ -174,7 +174,7 @@ export function DepartmentModal({
             <select
               value={coordinatorId}
               onChange={(e) => setCoordinatorId(e.target.value)}
-              className="w-full px-3 py-2 text-xs bg-[#111827] border border-[#27354F] rounded-lg text-white focus:outline-none focus:border-uec-red"
+              className="w-full px-3 py-2 text-xs bg-uec-surface border border-uec-borderLight rounded-lg text-white focus:outline-none focus:border-uec-red"
             >
               <option value="">-- Aucun coordinateur désigné --</option>
               {members.map((m) => (
@@ -194,7 +194,7 @@ export function DepartmentModal({
                 type="color"
                 value={color}
                 onChange={(e) => setColor(e.target.value)}
-                className="h-8 w-10 bg-transparent cursor-pointer rounded border border-[#27354F]"
+                className="h-8 w-10 bg-transparent cursor-pointer rounded border border-uec-borderLight"
               />
               <div className="flex items-center gap-1.5 flex-wrap">
                 {COLOR_PRESETS.map((c) => (
@@ -219,14 +219,14 @@ export function DepartmentModal({
             id="dept-active"
             checked={isActive}
             onChange={(e) => setIsActive(e.target.checked)}
-            className="rounded border-[#27354F] text-uec-red focus:ring-uec-red"
+            className="rounded border-uec-borderLight text-uec-red focus:ring-uec-red"
           />
           <label htmlFor="dept-active" className="text-xs text-slate-300 cursor-pointer">
             Pôle opérationnel et ouvert aux affectations
           </label>
         </div>
 
-        <div className="flex items-center justify-end gap-3 pt-3 border-t border-[#1F2937]">
+        <div className="flex items-center justify-end gap-3 pt-3 border-t border-uec-border">
           <Button
             type="button"
             variant="outline"
@@ -241,7 +241,7 @@ export function DepartmentModal({
             variant="primary"
             size="sm"
             disabled={isPending}
-            className="flex items-center gap-1.5 bg-uec-red hover:bg-uec-red/90 text-white"
+            className="flex items-center gap-1.5 bg-uec-red hover:bg-uec-red/90 text-on-accent"
           >
             {isPending ? (
               <>

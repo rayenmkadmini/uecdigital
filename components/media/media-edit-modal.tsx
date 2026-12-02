@@ -131,7 +131,7 @@ export function MediaEditModal({
           <select
             value={category}
             onChange={(e) => setCategory(e.target.value as MediaCategory)}
-            className="w-full bg-[#111827] border border-[#27354F] text-white text-xs rounded-lg p-2.5 focus:border-uec-red focus:outline-none"
+            className="w-full bg-uec-surface border border-uec-borderLight text-white text-xs rounded-lg p-2.5 focus:border-uec-red focus:outline-none"
           >
             {CATEGORY_OPTIONS.map((opt) => (
               <option key={opt.value} value={opt.value}>
@@ -148,7 +148,7 @@ export function MediaEditModal({
           <select
             value={departmentId}
             onChange={(e) => setDepartmentId(e.target.value)}
-            className="w-full bg-[#111827] border border-[#27354F] text-white text-xs rounded-lg p-2.5 focus:border-uec-red focus:outline-none"
+            className="w-full bg-uec-surface border border-uec-borderLight text-white text-xs rounded-lg p-2.5 focus:border-uec-red focus:outline-none"
           >
             <option value="">-- Pôle transversal / Tous --</option>
             {departments.map((d) => (
@@ -165,14 +165,14 @@ export function MediaEditModal({
             id="media-public"
             checked={isPublic}
             onChange={(e) => setIsPublic(e.target.checked)}
-            className="rounded border-[#27354F] text-uec-red focus:ring-uec-red"
+            className="rounded border-uec-borderLight text-uec-red focus:ring-uec-red"
           />
           <label htmlFor="media-public" className="text-xs text-slate-300 cursor-pointer">
             Ressource partagée visible par l'ensemble des membres UEC
           </label>
         </div>
 
-        <div className="flex items-center justify-end gap-3 pt-3 border-t border-[#1F2937]">
+        <div className="flex items-center justify-end gap-3 pt-3 border-t border-uec-border">
           <Button
             type="button"
             variant="outline"
@@ -187,7 +187,7 @@ export function MediaEditModal({
             variant="primary"
             size="sm"
             disabled={isPending}
-            className="flex items-center gap-1.5 bg-uec-red hover:bg-uec-red/90 text-white"
+            className="flex items-center gap-1.5 bg-uec-red hover:bg-uec-red/90 text-on-accent"
           >
             {isPending ? (
               <>

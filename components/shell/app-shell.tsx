@@ -12,7 +12,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const { dir } = useTranslation();
 
   return (
-    <div className="min-h-screen bg-[#0B1020] text-uec-text flex">
+    <div className="min-h-screen bg-uec-bg text-uec-text flex">
       {/* Sidebar */}
       <AppSidebar
         collapsed={collapsed}
@@ -47,20 +47,13 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </div>
         </main>
 
-        {/* Enterprise Platform Footer */}
-        <footer className="py-4 px-6 border-t border-[#1F2937] text-xs text-uec-muted flex flex-col sm:flex-row items-center justify-between gap-2 bg-[#0B1020]">
+        <footer className="py-4 px-6 border-t border-uec-border text-xs text-uec-muted flex flex-col sm:flex-row items-center justify-between gap-2 bg-uec-bg no-print">
           <div className="flex items-center gap-2">
-            <span className="font-semibold text-slate-300">UEC — Espace Digital</span>
+            <span className="font-semibold text-slate-300">UEC — Digital Manager</span>
             <span>•</span>
             <span className="text-slate-400">Union des Étudiants Clubistes</span>
-            <span>•</span>
-            <span className="text-uec-red font-semibold">Depuis 2021</span>
           </div>
-          <div className="flex items-center gap-4 text-[11px] text-slate-400">
-            <span>أصحاب الفكرة والعقول</span>
-            <span>•</span>
-            <span>v1.0.0 Enterprise</span>
-          </div>
+          <span className="text-[11px] text-slate-500">Planification · Coordination · Évaluation</span>
         </footer>
       </div>
     </div>

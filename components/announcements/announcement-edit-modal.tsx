@@ -137,7 +137,7 @@ export function AnnouncementEditModal({
               onChange={(e) =>
                 setPriority(e.target.value as "LOW" | "NORMAL" | "HIGH" | "CRITICAL")
               }
-              className="w-full bg-[#111827] border border-[#27354F] text-white text-xs rounded-lg p-2.5 focus:border-uec-red focus:outline-none"
+              className="w-full bg-uec-surface border border-uec-borderLight text-white text-xs rounded-lg p-2.5 focus:border-uec-red focus:outline-none"
             >
               <option value="NORMAL">Information Générale (NORMAL)</option>
               <option value="HIGH">Important (HIGH)</option>
@@ -156,7 +156,7 @@ export function AnnouncementEditModal({
                 setDepartmentId(e.target.value);
                 setTargetAudience(e.target.value ? "DEPARTMENT" : "ALL");
               }}
-              className="w-full bg-[#111827] border border-[#27354F] text-white text-xs rounded-lg p-2.5 focus:border-uec-red focus:outline-none"
+              className="w-full bg-uec-surface border border-uec-borderLight text-white text-xs rounded-lg p-2.5 focus:border-uec-red focus:outline-none"
             >
               <option value="">Tous les membres UEC</option>
               {departments.map((d) => (
@@ -178,11 +178,11 @@ export function AnnouncementEditModal({
             value={content}
             onChange={(e) => setContent(e.target.value)}
             placeholder="Rédigez la directive, les consignes ou les annonces opérationnelles..."
-            className="w-full bg-[#111827] border border-[#27354F] text-white text-xs rounded-lg p-3 focus:border-uec-red focus:outline-none resize-none leading-relaxed"
+            className="w-full bg-uec-surface border border-uec-borderLight text-white text-xs rounded-lg p-3 focus:border-uec-red focus:outline-none resize-none leading-relaxed"
           />
         </div>
 
-        <div className="flex items-center justify-end gap-3 pt-3 border-t border-[#1F2937]">
+        <div className="flex items-center justify-end gap-3 pt-3 border-t border-uec-border">
           <Button
             type="button"
             variant="outline"
@@ -197,7 +197,7 @@ export function AnnouncementEditModal({
             variant="primary"
             size="sm"
             disabled={isPending}
-            className="flex items-center gap-1.5 bg-uec-red hover:bg-uec-red/90 text-white"
+            className="flex items-center gap-1.5 bg-uec-red hover:bg-uec-red/90 text-on-accent"
           >
             {isPending ? (
               <>

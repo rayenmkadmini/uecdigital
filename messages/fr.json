@@ -7,34 +7,42 @@
     "motto": "Excellence, Rigueur & Créativité Digitale"
   },
   "roles": {
-    "SUPER_ADMIN": "Super Administrateur",
-    "COORDINATOR": "Coordinateur d'Équipe",
-    "MEMBER": "Membre de Pôle"
+    "SUPER_ADMIN": "Super Admin",
+    "COORDINATOR": "Chef de département",
+    "MEMBER": "Collaborateur",
+    "MANAGER": "Manager général"
   },
   "nav": {
     "overview": "Vue Générale",
     "dashboard": "Tableau de Bord",
     "projects": "Projets",
-    "tasks": "Tâches & Livrables",
-    "approvals": "Validation Finale",
+    "tasks": "Tâches & Kanban",
+    "approvals": "Validations",
     "departments": "Départements",
-    "users": "Membres & Rôles",
+    "users": "Équipe",
     "requests": "Demandes Internes",
     "media": "Médiathèque",
     "calendar": "Calendrier Éditorial",
-    "meetings": "Réunions & PV",
+    "meetings": "Réunions",
     "equipment": "Matériel & Prêts",
     "announcements": "Annonces",
     "analytics": "Rapports & Audit",
     "settings": "Paramètres",
-    "logout": "Déconnexion"
+    "logout": "Déconnexion",
+    "performance": "Performances",
+    "documents": "Documents",
+    "activity": "Journal d'activité",
+    "notifications": "Notifications",
+    "board": "Kanban"
   },
   "sections": {
     "general": "GÉNÉRAL",
     "projects_tasks": "PROJETS & OPÉRATIONS",
     "governance": "GOUVERNANCE & ÉQUIPES",
-    "resources": "RESSOURCES & ASSETS",
-    "analytics_audit": "ANALYTICS & SÉCURITÉ"
+    "resources": "RESSOURCES",
+    "analytics_audit": "PILOTAGE",
+    "work": "TRAVAIL",
+    "team": "ÉQUIPE"
   },
   "auth": {
     "loginTitle": "Connexion Sécurisée",
@@ -268,5 +276,10 @@
     "noAnnouncementsDesc": "Les directives et actualités paraîtront ici.",
     "noRequests": "Aucune demande interne",
     "noRequestsDesc": "Toutes les demandes de matériel et ressources sont traitées."
+  },
+  "theme": {
+    "light": "Mode clair",
+    "dark": "Mode sombre",
+    "system": "Système"
   }
 }

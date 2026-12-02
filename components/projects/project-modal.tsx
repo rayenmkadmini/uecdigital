@@ -226,7 +226,7 @@ export function ProjectModal({
             <select
               value={departmentId}
               onChange={(e) => setDepartmentId(e.target.value)}
-              className="w-full bg-[#111827] border border-[#27354F] text-white text-xs rounded-lg p-2.5 focus:border-uec-red focus:outline-none"
+              className="w-full bg-uec-surface border border-uec-borderLight text-white text-xs rounded-lg p-2.5 focus:border-uec-red focus:outline-none"
               required
             >
               {departments.map((d) => (
@@ -259,7 +259,7 @@ export function ProjectModal({
             placeholder="Objectifs, formats des livrables et axes stratégiques..."
             value={description}
             onChange={(e) => setDescription(e.target.value)}
-            className="w-full bg-[#111827] border border-[#27354F] text-white text-xs rounded-lg p-2.5 focus:border-uec-red focus:outline-none resize-none leading-relaxed"
+            className="w-full bg-uec-surface border border-uec-borderLight text-white text-xs rounded-lg p-2.5 focus:border-uec-red focus:outline-none resize-none leading-relaxed"
           />
         </div>
 
@@ -271,7 +271,7 @@ export function ProjectModal({
             <select
               value={managerId}
               onChange={(e) => setManagerId(e.target.value)}
-              className="w-full bg-[#111827] border border-[#27354F] text-white text-xs rounded-lg p-2.5 focus:border-uec-red focus:outline-none"
+              className="w-full bg-uec-surface border border-uec-borderLight text-white text-xs rounded-lg p-2.5 focus:border-uec-red focus:outline-none"
             >
               <option value="">-- Aucun responsable --</option>
               {members.map((m) => (
@@ -289,7 +289,7 @@ export function ProjectModal({
             <select
               value={priority}
               onChange={(e) => setPriority(e.target.value as ProjectPriority)}
-              className="w-full bg-[#111827] border border-[#27354F] text-white text-xs rounded-lg p-2.5 focus:border-uec-red focus:outline-none"
+              className="w-full bg-uec-surface border border-uec-borderLight text-white text-xs rounded-lg p-2.5 focus:border-uec-red focus:outline-none"
             >
               <option value="LOW">Faible (LOW)</option>
               <option value="MEDIUM">Normale (MEDIUM)</option>
@@ -305,7 +305,7 @@ export function ProjectModal({
             <select
               value={status}
               onChange={(e) => setStatus(e.target.value as ProjectStatus)}
-              className="w-full bg-[#111827] border border-[#27354F] text-white text-xs rounded-lg p-2.5 focus:border-uec-red focus:outline-none"
+              className="w-full bg-uec-surface border border-uec-borderLight text-white text-xs rounded-lg p-2.5 focus:border-uec-red focus:outline-none"
             >
               <option value="PLANNING">Planification (PLANNING)</option>
               <option value="ACTIVE">Actif en Production (ACTIVE)</option>
@@ -359,7 +359,7 @@ export function ProjectModal({
           </div>
         </div>
 
-        <div className="flex items-center justify-end gap-3 pt-3 border-t border-[#1F2937]">
+        <div className="flex items-center justify-end gap-3 pt-3 border-t border-uec-border">
           <Button
             type="button"
             variant="outline"
@@ -374,7 +374,7 @@ export function ProjectModal({
             variant="primary"
             size="sm"
             disabled={isPending}
-            className="flex items-center gap-1.5 bg-uec-red hover:bg-uec-red/90 text-white"
+            className="flex items-center gap-1.5 bg-uec-red hover:bg-uec-red/90 text-on-accent"
           >
             {isPending ? (
               <>
