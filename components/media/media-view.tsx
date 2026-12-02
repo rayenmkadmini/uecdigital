@@ -410,7 +410,7 @@ export function MediaView({ initialFiles, departments, userRole }: MediaViewProp
                   </div>
 
                   <div className="flex items-center justify-between text-[10px] text-slate-400 pt-1 border-t border-uec-border">
-                    <span className="text-uec-cyan font-medium truncate max-w-[100px]">
+                    <span className="text-uec-red font-medium truncate max-w-[100px]">
                       {CATEGORY_LABELS[file.category]}
                     </span>
                     <div className="flex items-center gap-1">
@@ -471,7 +471,7 @@ export function MediaView({ initialFiles, departments, userRole }: MediaViewProp
                 <div className="flex items-center gap-3 min-w-0">
                   <div className="w-10 h-10 rounded-lg bg-uec-bg border border-uec-border flex items-center justify-center shrink-0">
                     {file.mime_type.startsWith("image/") ? (
-                      <FileImage size={20} className="text-uec-cyan" />
+                      <FileImage size={20} className="text-uec-red" />
                     ) : file.mime_type.startsWith("video/") ? (
                       <FileVideo size={20} className="text-blue-400" />
                     ) : (
@@ -485,7 +485,7 @@ export function MediaView({ initialFiles, departments, userRole }: MediaViewProp
                       <span>•</span>
                       <span>{file.file_size_formatted}</span>
                       <span>•</span>
-                      <span className="text-uec-cyan">{CATEGORY_LABELS[file.category]}</span>
+                      <span className="text-uec-red">{CATEGORY_LABELS[file.category]}</span>
                       {file.department_name && (
                         <>
                           <span>•</span>
@@ -549,7 +549,7 @@ export function MediaView({ initialFiles, departments, userRole }: MediaViewProp
           <div className="bg-uec-bg border border-white/10 rounded-2xl w-full max-w-lg shadow-2xl shadow-black/90 p-6 relative">
             <button
               onClick={() => setIsUploadOpen(false)}
-              className="absolute top-4 right-4 rtl:right-auto rtl:left-4 p-1 rounded-lg text-slate-400 hover:text-white hover:bg-white/5 transition-colors focus:outline-none focus:ring-2 focus:ring-uec-blue"
+              className="absolute top-4 right-4 rtl:right-auto rtl:left-4 p-1 rounded-lg text-slate-400 hover:text-white hover:bg-white/5 transition-colors focus:outline-none focus:ring-2 focus:ring-uec-red"
               aria-label="Fermer"
             >
               <X size={20} />
@@ -575,7 +575,7 @@ export function MediaView({ initialFiles, departments, userRole }: MediaViewProp
                       if (!uploadTitle) setUploadTitle(f.name.replace(/\.[^/.]+$/, ""));
                     }
                   }}
-                  className="w-full text-xs text-slate-300 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-uec-red file:text-white hover:file:bg-red-700 cursor-pointer bg-uec-bg p-2 rounded-lg border border-uec-border"
+                  className="w-full text-xs text-slate-300 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-uec-red file:text-on-accent hover:file:bg-red-700 cursor-pointer bg-uec-bg p-2 rounded-lg border border-uec-border"
                 />
               </div>
 
@@ -725,7 +725,7 @@ export function MediaView({ initialFiles, departments, userRole }: MediaViewProp
                 href={previewItem.url}
                 target="_blank"
                 rel="noreferrer"
-                className="flex items-center gap-1 text-uec-cyan hover:underline"
+                className="flex items-center gap-1 text-uec-red hover:underline"
               >
                 <span>Ouvrir URL source</span>
                 <ExternalLink size={12} />

@@ -7,7 +7,7 @@ import {
   DndContext,
   DragOverlay,
   KeyboardSensor,
-  PointerSensor,
+  MouseSensor,
   TouchSensor,
   closestCorners,
   useDraggable,
@@ -61,7 +61,7 @@ export function KanbanBoard({ tasks: initialTasks, showRefused }: KanbanBoardPro
   useEffect(() => setTasks(initialTasks), [initialTasks]);
 
   const sensors = useSensors(
-    useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
+    useSensor(MouseSensor, { activationConstraint: { distance: 6 } }), // mouse only: on phones a swipe scrolls the board, a long-press drags (TouchSensor)
     useSensor(TouchSensor, { activationConstraint: { delay: 180, tolerance: 6 } }),
     useSensor(KeyboardSensor)
   );
@@ -147,7 +147,7 @@ export function KanbanBoard({ tasks: initialTasks, showRefused }: KanbanBoardPro
           },
         }}
       >
-        <div className="flex gap-4 overflow-x-auto pb-4 -mx-1 px-1 snap-x">
+        <div className="flex gap-3 sm:gap-4 overflow-x-auto pb-4 -mx-1 px-1 snap-x snap-mandatory lg:snap-none">
           {columns.map((col) => {
             const items = grouped[col.id];
             const points = items.reduce((s, t) => s + taskPoints(t.complexity, t.priority, t.estimated_hours), 0);
@@ -211,7 +211,7 @@ function Column({
     <div
       ref={setNodeRef}
       className={cn(
-        "snap-start shrink-0 w-[290px] lg:w-auto lg:flex-1 lg:min-w-[260px] rounded-xl border bg-uec-surface/60 flex flex-col max-h-[calc(100vh-260px)] min-h-[300px] transition-colors",
+        "snap-start shrink-0 w-[84vw] sm:w-[290px] lg:w-auto lg:flex-1 lg:min-w-[260px] rounded-xl border bg-uec-surface/60 flex flex-col max-h-[calc(100vh-260px)] min-h-[300px] transition-colors",
         isOver ? "border-uec-red/60 bg-uec-red/5" : "border-uec-border"
       )}
       aria-label={`Colonne ${label}`}

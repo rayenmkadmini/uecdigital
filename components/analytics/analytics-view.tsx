@@ -39,7 +39,7 @@ const ACTION_LABELS: Record<string, { label: string; color: string }> = {
   RETURN_EQUIPMENT: { label: "Retour de matériel", color: "text-emerald-300" },
   UPLOAD_MEDIA_FILE: { label: "Import médiathèque", color: "text-cyan-300" },
   CREATE_DEPARTMENT: { label: "Création d'un pôle", color: "text-uec-red" },
-  UPDATE_DEPARTMENT: { label: "Modification pôle", color: "text-uec-cyan" },
+  UPDATE_DEPARTMENT: { label: "Modification pôle", color: "text-uec-red" },
 };
 
 export function AnalyticsView({ data, userRole }: AnalyticsViewProps) {
@@ -96,7 +96,7 @@ export function AnalyticsView({ data, userRole }: AnalyticsViewProps) {
         <Card className="lg:col-span-1">
           <CardHeader>
             <CardTitle className="text-sm font-bold text-white flex items-center gap-2">
-              <Layers size={16} className="text-uec-cyan" />
+              <Layers size={16} className="text-uec-red" />
               <span>Pipeline Opérationnel des Tâches</span>
             </CardTitle>
           </CardHeader>
@@ -206,7 +206,7 @@ export function AnalyticsView({ data, userRole }: AnalyticsViewProps) {
                         {dept.completedTaskCount} / {dept.taskCount}
                       </strong>
                     </span>
-                    <span className="font-mono font-bold text-uec-cyan">
+                    <span className="font-mono font-bold text-uec-red">
                       {dept.completionRate}%
                     </span>
                   </div>
@@ -231,7 +231,7 @@ export function AnalyticsView({ data, userRole }: AnalyticsViewProps) {
       <Card>
         <CardHeader>
           <CardTitle className="text-sm font-bold text-white flex items-center gap-2">
-            <Activity size={16} className="text-uec-cyan" />
+            <Activity size={16} className="text-uec-red" />
             <span>Journal d'Audit & Traçabilité Opérationnelle (PostgreSQL Activity Logs)</span>
           </CardTitle>
         </CardHeader>
@@ -281,7 +281,7 @@ export function AnalyticsView({ data, userRole }: AnalyticsViewProps) {
                           {log.details?.code && (
                             <>
                               {" "}
-                              • <span className="font-mono text-uec-cyan">[{log.details.code}]</span>
+                              • <span className="font-mono text-uec-red">[{log.details.code}]</span>
                             </>
                           )}
                         </p>

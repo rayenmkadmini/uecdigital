@@ -244,7 +244,7 @@ export function ProjectsView({
                   </div>
 
                   <div className="flex items-center gap-2">
-                    <span className="text-[11px] text-uec-cyan font-medium">
+                    <span className="text-[11px] text-uec-red font-medium">
                       {proj.department_name}
                     </span>
                     {canManage && (
@@ -293,7 +293,7 @@ export function ProjectsView({
                 {/* Metrics */}
                 <div className="grid grid-cols-2 gap-2 pt-2 border-t border-uec-border text-xs">
                   <div className="flex items-center gap-1.5 text-slate-400">
-                    <CheckSquare size={13} className="text-uec-cyan" />
+                    <CheckSquare size={13} className="text-uec-red" />
                     <span>
                       Tâches:{" "}
                       <strong className="text-white">
@@ -321,7 +321,7 @@ export function ProjectsView({
                   {canManage && (
                     <button
                       onClick={() => handleOpenEdit(proj)}
-                      className="text-uec-cyan hover:underline flex items-center gap-1 font-semibold text-xs"
+                      className="text-uec-red hover:underline flex items-center gap-1 font-semibold text-xs"
                     >
                       <Sliders size={12} />
                       <span>Gérer</span>

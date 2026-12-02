@@ -408,7 +408,7 @@ export function RequestsView({ initialRequests, departments, userRole }: Request
                       </span>
                       <span>
                         Vers pôle:{" "}
-                        <strong className="text-uec-cyan">{req.target_department_name}</strong>
+                        <strong className="text-uec-red">{req.target_department_name}</strong>
                       </span>
                       <span className="flex items-center gap-1">
                         <Clock size={12} /> {dateFormatted}
@@ -495,7 +495,7 @@ export function RequestsView({ initialRequests, departments, userRole }: Request
           <div className="bg-uec-bg border border-white/10 rounded-2xl w-full max-w-lg shadow-2xl shadow-black/90 p-6 relative">
             <button
               onClick={() => setIsCreateOpen(false)}
-              className="absolute top-4 right-4 rtl:right-auto rtl:left-4 p-1 rounded-lg text-slate-400 hover:text-white hover:bg-white/5 transition-colors focus:outline-none focus:ring-2 focus:ring-uec-blue"
+              className="absolute top-4 right-4 rtl:right-auto rtl:left-4 p-1 rounded-lg text-slate-400 hover:text-white hover:bg-white/5 transition-colors focus:outline-none focus:ring-2 focus:ring-uec-red"
               aria-label="Fermer"
             >
               <X size={20} />

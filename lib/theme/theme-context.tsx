@@ -34,7 +34,7 @@ function applyTheme(resolved: ResolvedTheme, animate: boolean) {
 export const themeInitScript = `(() => {
   try {
     var m = document.cookie.match(/(?:^|; )${STORAGE_KEY}=([^;]+)/);
-    var pref = localStorage.getItem("${STORAGE_KEY}") || (m && m[1]) || "dark";
+    var pref = localStorage.getItem("${STORAGE_KEY}") || (m && m[1]) || "light";
     var resolved = pref === "system"
       ? (window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark")
       : pref;
@@ -46,7 +46,7 @@ export const themeInitScript = `(() => {
 
 export function ThemeProvider({
   children,
-  initialTheme = "dark",
+  initialTheme = "light",
 }: {
   children: React.ReactNode;
   initialTheme?: ThemePreference;

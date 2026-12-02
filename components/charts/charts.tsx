@@ -24,7 +24,7 @@ import {
 import type { TrendPoint } from "@/lib/data/performance";
 
 const C = {
-  red: "#D62839",
+  red: "#CC0F18",
   blue: "#3B82F6",
   green: "#10B981",
   amber: "#F59E0B",

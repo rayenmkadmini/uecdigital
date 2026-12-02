@@ -108,7 +108,7 @@ export function DepartmentsView({ departments, members = [], userRole }: Departm
                   </Badge>
                   <div className="flex items-center gap-2">
                     <span className="text-[11px] text-slate-400 flex items-center gap-1">
-                      <Shield size={12} className="text-uec-cyan" />
+                      <Shield size={12} className="text-uec-red" />
                       <span>{dept.coordinator_name}</span>
                     </span>
                     {isSuperAdmin && (
@@ -152,7 +152,7 @@ export function DepartmentsView({ departments, members = [], userRole }: Departm
 
                   <div className="flex flex-col items-center text-center">
                     <div className="flex items-center gap-1 text-slate-400 text-[10px]">
-                      <CheckSquare size={12} className="text-uec-cyan" />
+                      <CheckSquare size={12} className="text-uec-red" />
                       <span>Tâches</span>
                     </div>
                     <span className="font-bold text-white text-sm mt-0.5">{dept.active_task_count}</span>
@@ -168,7 +168,7 @@ export function DepartmentsView({ departments, members = [], userRole }: Departm
                   </span>
                   <Link
                     href={`/dashboard/departments/${dept.id}`}
-                    className="text-[11px] font-semibold text-uec-cyan hover:underline"
+                    className="text-[11px] font-semibold text-uec-red hover:underline"
                   >
                     Ouvrir l&apos;espace →
                   </Link>

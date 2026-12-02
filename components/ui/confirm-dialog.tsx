@@ -53,7 +53,7 @@ export function ConfirmDialog({
       bgIcon: "bg-amber-950/50",
     },
     info: {
-      icon: <Info size={22} className="text-uec-cyan" />,
+      icon: <Info size={22} className="text-uec-red" />,
       border: "border-cyan-900/40",
       buttonVariant: "cyan" as const,
       bgIcon: "bg-cyan-950/50",
@@ -76,7 +76,7 @@ export function ConfirmDialog({
           onClick={onClose}
           disabled={isLoading}
           aria-label="Fermer"
-          className="absolute top-4 right-4 rtl:right-auto rtl:left-4 p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-white/5 transition-colors focus:outline-none focus:ring-2 focus:ring-uec-blue disabled:opacity-50"
+          className="absolute top-4 right-4 rtl:right-auto rtl:left-4 p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-white/5 transition-colors focus:outline-none focus:ring-2 focus:ring-uec-red disabled:opacity-50"
         >
           <X size={18} />
         </button>

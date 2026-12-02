@@ -319,7 +319,7 @@ export function AnnouncementsView({
                       </Badge>
 
                       {ann.department_name ? (
-                        <span className="text-[10px] text-uec-cyan font-semibold bg-blue-950/60 border border-blue-800/40 px-2 py-0.5 rounded">
+                        <span className="text-[10px] text-uec-red font-semibold bg-blue-950/60 border border-blue-800/40 px-2 py-0.5 rounded">
                           {ann.department_name}
                         </span>
                       ) : (
@@ -398,7 +398,7 @@ export function AnnouncementsView({
           <div className="bg-uec-bg border border-white/10 rounded-2xl w-full max-w-lg shadow-2xl shadow-black/90 p-6 relative">
             <button
               onClick={() => setIsCreateOpen(false)}
-              className="absolute top-4 right-4 rtl:right-auto rtl:left-4 p-1 rounded-lg text-slate-400 hover:text-white hover:bg-white/5 transition-colors focus:outline-none focus:ring-2 focus:ring-uec-blue"
+              className="absolute top-4 right-4 rtl:right-auto rtl:left-4 p-1 rounded-lg text-slate-400 hover:text-white hover:bg-white/5 transition-colors focus:outline-none focus:ring-2 focus:ring-uec-red"
               aria-label="Fermer"
             >
               <X size={20} />

@@ -178,7 +178,7 @@ export function TasksWorkspace({
           </select>
           {view === "board" && (
             <label className="flex items-center gap-2 text-xs text-slate-400 px-2">
-              <input type="checkbox" checked={showRefused} onChange={(e) => setShowRefused(e.target.checked)} className="accent-[#D62839]" />
+              <input type="checkbox" checked={showRefused} onChange={(e) => setShowRefused(e.target.checked)} className="accent-[#CC0F18]" />
               Afficher les refusées
             </label>
           )}

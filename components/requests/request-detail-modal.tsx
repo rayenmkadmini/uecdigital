@@ -144,7 +144,7 @@ export function RequestDetailModal({
 
           <div className="p-3 rounded-lg bg-uec-elevated border border-uec-borderLight space-y-2">
             <div className="flex items-center gap-2 text-slate-400">
-              <Building2 size={14} className="text-uec-cyan" />
+              <Building2 size={14} className="text-uec-red" />
               <span>Pôle destinataire :</span>
               <strong className="text-white font-medium">{request.target_department_name}</strong>
             </div>
@@ -184,7 +184,7 @@ export function RequestDetailModal({
                     href={att.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-xs text-uec-cyan hover:underline truncate block"
+                    className="text-xs text-uec-red hover:underline truncate block"
                   >
                     📎 {att.name}
                   </a>

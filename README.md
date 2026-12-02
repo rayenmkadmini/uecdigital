@@ -26,6 +26,14 @@ Supabase (PostgreSQL, Auth, Storage, Realtime, RLS) · recharts · dnd-kit · pd
 | **Communication** | Notifications temps réel (nouvelle tâche, modification, deadline proche, retard, validation / refus, commentaire, mention, invitation, décision, évaluation, annonce, partage de document), annonces internes, @mentions. |
 | **Interface** | Responsive, mode sombre / clair, recherche globale (Ctrl/⌘ K) sur tâches, réunions, personnes, documents et projets. |
 
+### Application installable (PWA)
+
+Bouton **« Installer l'application »** (en-tête, menu latéral, page de connexion) : Chrome / Edge / Android
+proposent l'installation native ; sur iPhone, un guide explique « Partager → Sur l'écran d'accueil ».
+L'app s'ouvre ensuite dans sa propre fenêtre plein écran, avec l'icône UEC. Fichiers : `app/manifest.ts`,
+`public/sw.js` (cache des ressources statiques + page hors ligne `public/offline.html`), `components/pwa/*`.
+Après un changement des fichiers de `public/brand/`, incrémenter `VERSION` dans `public/sw.js`.
+
 ### Rôles
 
 | Rôle | Code | Périmètre |

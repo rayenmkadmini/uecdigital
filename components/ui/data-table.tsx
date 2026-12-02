@@ -121,9 +121,9 @@ export function DataTable<T>({
                         <span>{col.header}</span>
                         {sortKey === col.key ? (
                           sortOrder === "asc" ? (
-                            <ArrowUp size={12} className="text-uec-cyan" />
+                            <ArrowUp size={12} className="text-uec-red" />
                           ) : (
-                            <ArrowDown size={12} className="text-uec-cyan" />
+                            <ArrowDown size={12} className="text-uec-red" />
                           )
                         ) : (
                           <ArrowUpDown size={12} className="text-slate-600" />

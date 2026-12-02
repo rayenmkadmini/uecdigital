@@ -153,7 +153,7 @@ export function MeetingsWorkspace({
           </div>
           <div className="grid grid-cols-7 text-[11px] font-semibold uppercase tracking-wider text-slate-500 border-b border-uec-border">
             {WEEKDAYS.map((d) => (
-              <div key={d} className="px-2 py-2 text-center">
+              <div key={d} className="px-0.5 sm:px-2 py-2 text-center">
                 {d}
               </div>
             ))}
@@ -171,7 +171,7 @@ export function MeetingsWorkspace({
                   onClick={() => setSelectedDay(d)}
                   onDoubleClick={() => canCreate && openCreate(d)}
                   className={cn(
-                    "min-h-[92px] border-b border-r border-uec-border p-1.5 text-left rtl:text-right align-top transition-colors",
+                    "min-h-[56px] sm:min-h-[92px] border-b border-r border-uec-border p-1 sm:p-1.5 text-left rtl:text-right align-top transition-colors",
                     !inMonth && "bg-uec-bg/50",
                     isSelected ? "bg-uec-red/5 ring-1 ring-inset ring-uec-red/40" : "hover:bg-white/[0.03]"
                   )}
@@ -185,7 +185,14 @@ export function MeetingsWorkspace({
                   >
                     {d.getDate()}
                   </span>
-                  <div className="mt-1 space-y-0.5">
+                  {items.length > 0 && (
+                    <div className="sm:hidden mt-1 flex flex-wrap gap-0.5 px-0.5" aria-hidden>
+                      {items.slice(0, 4).map((mt) => (
+                        <span key={mt.id} className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: mt.status === "CANCELLED" ? "#a1a1aa" : mt.department_color ?? "#CC0F18" }} />
+                      ))}
+                    </div>
+                  )}
+                  <div className="hidden sm:block mt-1 space-y-0.5">
                     {items.slice(0, 3).map((mt) => (
                       <div
                         key={mt.id}

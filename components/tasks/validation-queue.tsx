@@ -98,7 +98,7 @@ export function ValidationQueue({
             {submission.file_urls.length > 0 && (
               <div className="flex flex-wrap gap-2 mt-2">
                 {submission.file_urls.map((u) => (
-                  <a key={u} href={u} target="_blank" rel="noopener noreferrer" className="text-xs text-uec-cyan hover:underline inline-flex items-center gap-1 max-w-[280px] truncate">
+                  <a key={u} href={u} target="_blank" rel="noopener noreferrer" className="text-xs text-uec-red hover:underline inline-flex items-center gap-1 max-w-[280px] truncate">
                     <Link2 size={11} /> {u.replace(/^https?:\/\//, "")}
                   </a>
                 ))}

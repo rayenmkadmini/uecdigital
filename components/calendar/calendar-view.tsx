@@ -543,7 +543,7 @@ export function CalendarView({ initialItems, members, userRole }: CalendarViewPr
                     )}
 
                     <div className="flex flex-wrap items-center gap-4 text-[11px] text-slate-400 pt-1">
-                      <span className="flex items-center gap-1 text-uec-cyan">
+                      <span className="flex items-center gap-1 text-uec-red">
                         <Clock size={12} />
                         {scheduledDateFormatted}
                       </span>
@@ -678,7 +678,7 @@ export function CalendarView({ initialItems, members, userRole }: CalendarViewPr
                   )}
                   <div className="space-y-1 text-[11px] text-slate-400 border-t border-uec-border pt-2">
                     <div className="flex items-center justify-between">
-                      <span className="flex items-center gap-1 text-uec-cyan">
+                      <span className="flex items-center gap-1 text-uec-red">
                         <Clock size={12} />
                         Prévu: {scheduledDateFormatted}
                       </span>
@@ -705,7 +705,7 @@ export function CalendarView({ initialItems, members, userRole }: CalendarViewPr
                         <button
                           type="button"
                           onClick={() => handleOpenPublish(item)}
-                          className="text-[11px] font-semibold text-uec-cyan hover:underline flex items-center gap-1"
+                          className="text-[11px] font-semibold text-uec-red hover:underline flex items-center gap-1"
                         >
                           <Share2 size={12} />
                           <span>Publier</span>
@@ -921,7 +921,7 @@ export function CalendarView({ initialItems, members, userRole }: CalendarViewPr
             </button>
 
             <h2 className="text-lg font-bold text-white mb-4 flex items-center gap-2">
-              <Edit size={18} className="text-uec-cyan" />
+              <Edit size={18} className="text-uec-red" />
               <span>{t("calendarModal.editTitle")}</span>
             </h2>
 
@@ -1161,7 +1161,7 @@ export function CalendarView({ initialItems, members, userRole }: CalendarViewPr
             </button>
 
             <div className="flex items-center gap-2.5 mb-3">
-              <div className="p-2 rounded-xl bg-cyan-500/10 border border-cyan-500/30 text-uec-cyan">
+              <div className="p-2 rounded-xl bg-cyan-500/10 border border-cyan-500/30 text-uec-red">
                 <Globe size={20} />
               </div>
               <div>

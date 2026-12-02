@@ -57,7 +57,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
       {/* Toast viewport */}
       <div
         aria-live="polite"
-        className="fixed bottom-4 right-4 rtl:right-auto rtl:left-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none"
+        className="fixed inset-x-3 bottom-[calc(5.25rem+env(safe-area-inset-bottom))] sm:inset-x-auto sm:right-4 sm:w-full sm:max-w-sm lg:bottom-4 rtl:sm:right-auto rtl:sm:left-4 z-[60] flex flex-col gap-2 pointer-events-none"
       >
         {toasts.map((toast) => (
           <div
@@ -76,7 +76,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
               {toast.type === "success" && <CheckCircle2 size={16} className="text-emerald-400" />}
               {toast.type === "error" && <AlertCircle size={16} className="text-rose-400" />}
               {toast.type === "warning" && <AlertTriangle size={16} className="text-amber-400" />}
-              {toast.type === "info" && <Info size={16} className="text-uec-cyan" />}
+              {toast.type === "info" && <Info size={16} className="text-uec-red" />}
             </div>
             <div className="flex-1 space-y-0.5 text-xs">
               {toast.title && <p className="font-bold text-white">{toast.title}</p>}

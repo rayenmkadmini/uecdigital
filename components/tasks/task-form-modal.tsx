@@ -225,7 +225,7 @@ export function TaskFormModal({
 
           <div className="grid sm:grid-cols-2 gap-4">
             <Field label={`Complexité : ${form.complexity}/5 — ${COMPLEXITY_LABELS[form.complexity]}`} hint="Pondère l'évaluation (charge réelle, pas seulement le nombre).">
-              <input type="range" min={1} max={5} step={1} value={form.complexity} onChange={(e) => set("complexity", Number(e.target.value))} className="w-full accent-[#D62839]" />
+              <input type="range" min={1} max={5} step={1} value={form.complexity} onChange={(e) => set("complexity", Number(e.target.value))} className="w-full accent-[#CC0F18]" />
             </Field>
             <Field label="Charge estimée (heures)">
               <input type="number" min={0.5} max={1000} step={0.5} className={inputClass} value={form.estimated_hours} onChange={(e) => set("estimated_hours", e.target.value)} placeholder="Ex. 6" />
@@ -261,7 +261,7 @@ export function TaskFormModal({
 
         <aside className="space-y-3 lg:border-l lg:border-uec-border lg:pl-6">
           <div className="flex items-center gap-2">
-            <Sparkles size={15} className="text-uec-cyan" />
+            <Sparkles size={15} className="text-uec-red" />
             <h3 className="text-sm font-bold text-white">Attribution intelligente</h3>
             {loadingSuggestions && <Loader2 size={13} className="animate-spin text-slate-400" />}
           </div>

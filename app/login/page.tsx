@@ -8,7 +8,10 @@ import { createClient } from "@/lib/supabase/client";
 import { useTranslation } from "@/lib/i18n/context";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Mail, Lock, Eye, EyeOff, ShieldAlert, ArrowRight, ExternalLink } from "lucide-react";
+import { Mail, Lock, Eye, EyeOff, ShieldAlert, ArrowRight, KanbanSquare, CalendarClock, TrendingUp, Moon, Sun } from "lucide-react";
+import { InstallAppButton } from "@/components/pwa/install-button";
+import { BrandLoader } from "@/components/ui/brand-loader";
+import { useTheme } from "@/lib/theme/theme-context";
 
 function LoginForm() {
   const router = useRouter();
@@ -64,7 +67,7 @@ function LoginForm() {
   };
 
   return (
-    <div className="bg-uec-surface border border-uec-border rounded-2xl p-6 sm:p-8 shadow-2xl shadow-black/80 space-y-6">
+    <div className="bg-uec-surface border border-uec-border rounded-3xl p-6 sm:p-8 shadow-2xl space-y-6">
       {errorMessage && (
         <div className="p-3 rounded-lg bg-red-950/60 border border-red-800 text-xs text-red-300 flex items-start gap-2.5">
           <ShieldAlert size={16} className="shrink-0 text-red-400 mt-0.5" />
@@ -94,7 +97,7 @@ function LoginForm() {
             </label>
             <Link
               href="/forgot-password"
-              className="text-xs text-uec-cyan hover:underline font-medium"
+              className="text-xs text-uec-red hover:underline font-medium"
             >
               {t("auth.forgotPassword")}
             </Link>
@@ -129,18 +132,9 @@ function LoginForm() {
         </Button>
       </form>
 
-      {/* Isolated Static UI Preview Link (Sandboxed, No Auth Bypass) */}
-      <div className="pt-4 border-t border-uec-border text-center">
-        <Link
-          href="/preview"
-          className="inline-flex items-center gap-1.5 text-xs text-slate-400 hover:text-uec-cyan transition-colors"
-        >
-          <span>Consulter le bac à sable de prévisualisation UI</span>
-          <ExternalLink size={12} />
-        </Link>
-        <p className="text-[10px] text-slate-400 mt-0.5">
-          Environnement isolé sans persistance ni accès base de données
-        </p>
+      <div className="pt-4 border-t border-uec-border space-y-2">
+        <InstallAppButton variant="login" />
+        <p className="text-[11px] text-center text-slate-400">Plein écran, icône sur l&apos;écran d&apos;accueil, ouverture instantanée.</p>
       </div>
     </div>
   );
@@ -148,72 +142,89 @@ function LoginForm() {
 
 export default function LoginPage() {
   const { t, locale, setLocale } = useTranslation();
+  const { resolvedTheme, toggleTheme } = useTheme();
+
+  const features = [
+    { icon: <KanbanSquare size={16} />, text: "Tâches, Kanban et validations à deux niveaux" },
+    { icon: <CalendarClock size={16} />, text: "Réunions, procès-verbaux et décisions suivies" },
+    { icon: <TrendingUp size={16} />, text: "Performance pondérée par la complexité" },
+  ];
 
   return (
-    <div className="min-h-screen bg-uec-bg flex flex-col justify-center items-center p-4 relative overflow-hidden">
-      {/* Background Glows */}
-      <div className="absolute top-1/4 left-1/2 -translate-x-1/2 w-[600px] h-[350px] bg-uec-red/10 rounded-full blur-[140px] pointer-events-none" />
-      <div className="absolute bottom-10 left-10 w-96 h-96 bg-uec-blue/10 rounded-full blur-[140px] pointer-events-none" />
-
-      {/* Language Switcher in Top Right */}
-      <div className="absolute top-6 right-6 flex items-center gap-2 z-20">
-        {(["fr", "ar", "en"] as const).map((lang) => (
-          <button
-            key={lang}
-            onClick={() => setLocale(lang)}
-            className={`text-xs px-2.5 py-1 rounded-md font-semibold transition-all ${
-              locale === lang
-                ? "bg-uec-red text-on-accent"
-                : "text-slate-400 hover:text-white bg-slate-900/60 border border-slate-800"
-            }`}
-          >
-            {lang.toUpperCase()}
-          </button>
-        ))}
-      </div>
-
-      <div className="w-full max-w-md z-10 space-y-6">
-        {/* Brand Banner */}
-        <div className="text-center space-y-3">
-          <div className="relative h-16 w-16 mx-auto rounded-2xl p-2 bg-uec-surface border border-uec-borderLight shadow-2xl shadow-uec-red/20">
-            <Image
-              src="/assets/uec-shield.webp"
-              alt="UEC Shield"
-              fill
-              className="object-contain p-2"
-              priority
-            />
+    <div className="min-h-[100dvh] bg-uec-bg lg:grid lg:grid-cols-[1.05fr_1fr]">
+      {/* Brand panel (red) — top hero on phones, left column on desktop */}
+      <section className="relative overflow-hidden bg-gradient-to-br from-uec-red via-uec-red to-uec-redHover text-on-accent px-6 pt-[calc(2.5rem+env(safe-area-inset-top))] pb-16 lg:p-14 flex flex-col">
+        <span className="pointer-events-none absolute -right-24 -top-24 h-80 w-80 rounded-full bg-[#ffffff]/10" aria-hidden />
+        <span className="pointer-events-none absolute -left-20 bottom-0 h-64 w-64 rounded-full bg-[#000000]/10" aria-hidden />
+        <div className="relative flex items-center gap-3 lg:gap-4">
+          <div className="relative h-16 w-16 lg:h-24 lg:w-24 shrink-0 drop-shadow-[0_10px_20px_rgba(0,0,0,0.35)]">
+            <Image src="/brand/uec-logo.webp" alt="UEC" fill sizes="96px" className="object-contain" priority />
           </div>
           <div>
-            <h1 className="text-2xl font-bold text-white tracking-tight">
-              {t("brand.name")}
-            </h1>
-            <p className="text-xs text-uec-red font-semibold uppercase tracking-wider mt-0.5">
-              {t("brand.tagline")}
-            </p>
-            <p className="text-xs text-slate-400 mt-1">
-              {t("auth.loginSubtitle")}
-            </p>
+            <p className="text-[11px] font-bold uppercase tracking-[0.25em] opacity-85">UEC</p>
+            <h1 className="text-2xl lg:text-4xl font-extrabold leading-tight">Digital Manager</h1>
+            <p className="text-xs lg:text-sm opacity-85 mt-0.5">{t("brand.tagline")}</p>
           </div>
         </div>
-
-        {/* Login Card with Suspense */}
-        <Suspense
-          fallback={
-            <div className="bg-uec-surface border border-uec-border rounded-2xl p-8 text-center text-slate-400 text-xs">
-              Chargement de la connexion...
-            </div>
-          }
-        >
-          <LoginForm />
-        </Suspense>
-
-        {/* Footer info */}
-        <div className="text-center space-y-1 text-xs text-slate-400">
-          <p>© 2021 — 2026 Union des Étudiants Clubistes (UEC)</p>
-          <p className="text-[11px] text-slate-400">Plateforme Pôle Digital v1.0.0 Enterprise</p>
+        <div className="relative hidden lg:block mt-auto pt-16 space-y-6 max-w-md">
+          <p className="text-2xl font-bold leading-snug">Pilotez l&apos;équipe Digital : planification, exécution, suivi et évaluation.</p>
+          <ul className="space-y-3">
+            {features.map((f) => (
+              <li key={f.text} className="flex items-center gap-3 text-sm">
+                <span className="h-8 w-8 rounded-lg bg-[#ffffff]/15 flex items-center justify-center">{f.icon}</span>
+                {f.text}
+              </li>
+            ))}
+          </ul>
+          <p className="text-xs opacity-75">© 2021 — 2026 Union des Étudiants Clubistes (UEC)</p>
         </div>
-      </div>
+      </section>
+
+      {/* Form */}
+      <section className="relative -mt-10 lg:mt-0 px-4 pb-[calc(2rem+env(safe-area-inset-bottom))] lg:p-10 flex flex-col items-center justify-center">
+        <div className="w-full max-w-md space-y-5">
+          <div className="flex items-center justify-end gap-2">
+            {(["fr", "ar", "en"] as const).map((lang) => (
+              <button
+                key={lang}
+                onClick={() => setLocale(lang)}
+                className={`text-xs px-2.5 py-1 rounded-md font-semibold transition-all ${
+                  locale === lang
+                    ? "bg-uec-red text-on-accent"
+                    : "text-slate-400 hover:text-uec-red bg-uec-surface border border-uec-border"
+                }`}
+              >
+                {lang.toUpperCase()}
+              </button>
+            ))}
+            <button
+              type="button"
+              onClick={toggleTheme}
+              className="h-7 w-7 flex items-center justify-center rounded-md bg-uec-surface border border-uec-border text-slate-400 hover:text-uec-red"
+              aria-label={resolvedTheme === "dark" ? t("theme.light") : t("theme.dark")}
+            >
+              {resolvedTheme === "dark" ? <Sun size={14} /> : <Moon size={14} />}
+            </button>
+          </div>
+
+          <div className="space-y-1 px-1">
+            <h2 className="text-xl font-bold text-white">{t("auth.signInButton")}</h2>
+            <p className="text-xs text-slate-400">{t("auth.loginSubtitle")}</p>
+          </div>
+
+          <Suspense
+            fallback={
+              <div className="bg-uec-surface border border-uec-border rounded-3xl p-10">
+                <BrandLoader size={56} />
+              </div>
+            }
+          >
+            <LoginForm />
+          </Suspense>
+
+          <p className="lg:hidden text-center text-[11px] text-slate-400">© 2021 — 2026 Union des Étudiants Clubistes (UEC)</p>
+        </div>
+      </section>
     </div>
   );
 }

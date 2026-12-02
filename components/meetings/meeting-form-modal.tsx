@@ -184,7 +184,7 @@ export function MeetingFormModal({
                 )}
               </div>
             ))}
-            <button type="button" onClick={() => set("agenda", [...form.agenda, ""])} className="text-xs text-uec-cyan hover:underline inline-flex items-center gap-1">
+            <button type="button" onClick={() => set("agenda", [...form.agenda, ""])} className="text-xs text-uec-red hover:underline inline-flex items-center gap-1">
               <Plus size={12} /> Ajouter un point
             </button>
           </div>
@@ -192,7 +192,7 @@ export function MeetingFormModal({
         <Field label={`Participants (${form.participant_ids.length})`}>
           <div className="space-y-2">
             {form.department_id && (
-              <button type="button" onClick={addWholeDepartment} className="text-xs text-uec-cyan hover:underline inline-flex items-center gap-1">
+              <button type="button" onClick={addWholeDepartment} className="text-xs text-uec-red hover:underline inline-flex items-center gap-1">
                 <Users size={12} /> Inviter tout le département
               </button>
             )}

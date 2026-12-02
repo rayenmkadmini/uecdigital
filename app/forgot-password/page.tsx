@@ -48,7 +48,7 @@ export default function ForgotPasswordPage() {
         <div className="text-center space-y-2">
           <div className="relative h-14 w-14 mx-auto rounded-xl p-2 bg-uec-surface border border-uec-borderLight">
             <Image
-              src="/assets/uec-shield.webp"
+              src="/brand/uec-logo.webp"
               alt="UEC Shield"
               fill
               className="object-contain p-2"

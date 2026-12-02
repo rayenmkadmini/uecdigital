@@ -181,7 +181,7 @@ export function TaskDetail({
           {decision && (
             <p className="text-xs text-slate-400">
               Générée depuis la réunion{" "}
-              <Link href={`/dashboard/meetings/${decision.meeting_id}`} className="text-uec-cyan hover:underline">
+              <Link href={`/dashboard/meetings/${decision.meeting_id}`} className="text-uec-red hover:underline">
                 {decision.meeting_title ?? "—"}
               </Link>{" "}
               — décision : « {decision.content} »
@@ -255,7 +255,7 @@ export function TaskDetail({
                     {s.file_urls.length > 0 && (
                       <div className="flex flex-wrap gap-2 mt-2">
                         {s.file_urls.map((u) => (
-                          <a key={u} href={u} target="_blank" rel="noopener noreferrer" className="text-xs text-uec-cyan hover:underline inline-flex items-center gap-1 max-w-[260px] truncate">
+                          <a key={u} href={u} target="_blank" rel="noopener noreferrer" className="text-xs text-uec-red hover:underline inline-flex items-center gap-1 max-w-[260px] truncate">
                             <Link2 size={11} /> {u.replace(/^https?:\/\//, "")}
                           </a>
                         ))}
@@ -342,7 +342,7 @@ export function TaskDetail({
                     step={5}
                     value={progress}
                     onChange={(e) => setProgress(Number(e.target.value))}
-                    className="flex-1 accent-[#D62839]"
+                    className="flex-1 accent-[#CC0F18]"
                     aria-label="Avancement"
                   />
                   <Button size="sm" variant="secondary" disabled={progress === task.progress || isPending} onClick={() => run(() => updateTaskProgressAction(task.id, progress))}>
@@ -597,7 +597,7 @@ function CommentsSection({
     const pattern = new RegExp(`(@(?:${names.map((n) => n.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|")}))`, "g");
     return content.split(pattern).map((part, i) =>
       part.startsWith("@") && names.includes(part.slice(1)) ? (
-        <span key={i} className="text-uec-cyan font-semibold">
+        <span key={i} className="text-uec-red font-semibold">
           {part}
         </span>
       ) : (
