@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect } from "react";
+import { createPortal } from "react-dom";
 import { AlertTriangle, AlertCircle, Info, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
@@ -37,7 +38,7 @@ export function ConfirmDialog({
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [isOpen, isLoading, onClose]);
 
-  if (!isOpen) return null;
+  if (!isOpen || typeof document === "undefined") return null;
 
   const variantStyles = {
     danger: {
@@ -62,7 +63,7 @@ export function ConfirmDialog({
 
   const style = variantStyles[variant];
 
-  return (
+  return createPortal(
     <div
       role="dialog"
       aria-modal="true"
@@ -121,6 +122,7 @@ export function ConfirmDialog({
           </Button>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }

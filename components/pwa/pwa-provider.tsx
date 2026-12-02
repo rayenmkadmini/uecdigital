@@ -21,13 +21,17 @@ type InstallCapableNavigator = Navigator & {
   getInstalledRelatedApps?: () => Promise<{ platform: string; url?: string; id?: string }[]>;
 };
 
+export type InstallBrowser = "chrome" | "edge" | "brave" | "samsung" | "firefox" | "safari" | "other";
+
 interface PwaContextValue {
-  /** The browser can install right now from a click (deferred prompt or Web Install API). */
+  /** The browser's own install dialog is ready (fired `beforeinstallprompt`): one click installs. */
   canPrompt: boolean;
+  browser: InstallBrowser;
   /** Running as the installed app (standalone window). */
   isInstalled: boolean;
   platform: InstallPlatform;
-  promptInstall: () => Promise<"accepted" | "dismissed" | "unavailable">;
+  /** Opens the native install dialog. `onNoDialog` runs if nothing appears (API present but silent). */
+  promptInstall: (onNoDialog?: () => void) => Promise<"accepted" | "dismissed" | "unavailable">;
   online: boolean;
   updateReady: boolean;
   applyUpdate: () => void;
@@ -51,6 +55,18 @@ function detectPlatform(): InstallPlatform {
   return "desktop";
 }
 
+function detectBrowser(): InstallBrowser {
+  if (typeof navigator === "undefined") return "other";
+  const ua = navigator.userAgent;
+  if ((navigator as Navigator & { brave?: unknown }).brave) return "brave";
+  if (/SamsungBrowser/i.test(ua)) return "samsung";
+  if (/Edg\//.test(ua)) return "edge";
+  if (/Firefox|FxiOS/i.test(ua)) return "firefox";
+  if (/Chrome|CriOS|Chromium/i.test(ua)) return "chrome";
+  if (/Safari/i.test(ua)) return "safari";
+  return "other";
+}
+
 function detectInstalled(): boolean {
   if (typeof window === "undefined") return false;
   return (
@@ -64,6 +80,7 @@ export function PwaProvider({ children }: { children: React.ReactNode }) {
   const [canPrompt, setCanPrompt] = useState(false);
   const [isInstalled, setIsInstalled] = useState(false);
   const [platform, setPlatform] = useState<InstallPlatform>("desktop");
+  const [browser, setBrowser] = useState<InstallBrowser>("other");
   const [online, setOnline] = useState(true);
   const [updateReady, setUpdateReady] = useState(false);
   const registration = useRef<ServiceWorkerRegistration | null>(null);
@@ -72,9 +89,9 @@ export function PwaProvider({ children }: { children: React.ReactNode }) {
     setPlatform(detectPlatform());
     setIsInstalled(detectInstalled());
     setOnline(navigator.onLine);
+    setBrowser(detectBrowser());
     const nav = navigator as InstallCapableNavigator;
-    const directApi = typeof nav.install === "function";
-    setCanPrompt(Boolean(window.__uecInstallPrompt) || directApi);
+    setCanPrompt(Boolean(window.__uecInstallPrompt));
     // Already installed but opened in a normal browser tab (Chrome desktop / Android)
     nav.getInstalledRelatedApps?.()
       .then((apps) => {
@@ -82,7 +99,7 @@ export function PwaProvider({ children }: { children: React.ReactNode }) {
       })
       .catch(() => {});
 
-    const onInstallable = () => setCanPrompt(Boolean(window.__uecInstallPrompt) || directApi);
+    const onInstallable = () => setCanPrompt(Boolean(window.__uecInstallPrompt));
     const onInstalled = () => {
       window.__uecInstallPrompt = null;
       setCanPrompt(false);
@@ -140,32 +157,61 @@ export function PwaProvider({ children }: { children: React.ReactNode }) {
 
   /**
    * Installs directly, in this order:
-   * 1. the browser's deferred install prompt (Chrome / Edge / Samsung / Android);
-   * 2. the Web Install API `navigator.install()` (recent Chromium), which works even
-   *    before Chrome's engagement heuristic has fired `beforeinstallprompt`.
+   * 1. the browser's deferred install prompt (Chrome / Edge / Brave / Samsung / Android) — reliable;
+   * 2. the Web Install API — `navigator.install({ manifest })` (current Chromium), falling back
+   *    to the older `navigator.install()` shape. A pending promise means the browser's dialog is
+   *    open; any refusal (private window, unsupported…) runs `onNoDialog` so the click never
+   *    "does nothing".
    * Must be called synchronously from a click (user activation).
    */
-  const promptInstall = useCallback(async (): Promise<"accepted" | "dismissed" | "unavailable"> => {
-    const evt = window.__uecInstallPrompt;
-    if (evt) {
-      await evt.prompt();
-      const choice = await evt.userChoice;
-      window.__uecInstallPrompt = null;
-      if (choice.outcome === "accepted") setIsInstalled(true);
-      return choice.outcome;
-    }
-    const nav = navigator as InstallCapableNavigator;
-    if (typeof nav.install === "function") {
-      try {
-        await nav.install();
-        setIsInstalled(true);
-        return "accepted";
-      } catch (err) {
-        return (err as DOMException)?.name === "AbortError" ? "dismissed" : "unavailable";
+  const promptInstall = useCallback(
+    async (onNoDialog?: () => void): Promise<"accepted" | "dismissed" | "unavailable"> => {
+      const evt = window.__uecInstallPrompt;
+      if (evt) {
+        try {
+          await evt.prompt();
+          const choice = await evt.userChoice;
+          window.__uecInstallPrompt = null;
+          setCanPrompt(false);
+          if (choice.outcome === "accepted") setIsInstalled(true);
+          return choice.outcome;
+        } catch {
+          window.__uecInstallPrompt = null;
+          setCanPrompt(false);
+        }
       }
-    }
-    return "unavailable";
-  }, []);
+      const nav = navigator as InstallCapableNavigator;
+      if (typeof nav.install === "function") {
+        // Current Chromium shape: navigator.install({ manifest }) → native install dialog.
+        // Older drafts: navigator.install() for the current document.
+        const manifest =
+          (document.querySelector('link[rel="manifest"]') as HTMLLinkElement | null)?.href ||
+          `${window.location.origin}/manifest.webmanifest`;
+        const attempt = async (args: unknown[]) => {
+          await nav.install!(...args);
+          setIsInstalled(true);
+          return "accepted" as const;
+        };
+        try {
+          return await attempt([{ manifest }]);
+        } catch (err) {
+          const name = (err as DOMException)?.name;
+          if (name === "AbortError") return "dismissed";
+          if (name === "TypeError") {
+            try {
+              return await attempt([]);
+            } catch (err2) {
+              if ((err2 as DOMException)?.name === "AbortError") return "dismissed";
+            }
+          }
+          onNoDialog?.();
+          return "unavailable";
+        }
+      }
+      return "unavailable";
+    },
+    []
+  );
 
   const applyUpdate = useCallback(() => {
     const waiting = registration.current?.waiting;
@@ -174,7 +220,7 @@ export function PwaProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   return (
-    <PwaContext.Provider value={{ canPrompt, isInstalled, platform, promptInstall, online, updateReady, applyUpdate }}>
+    <PwaContext.Provider value={{ canPrompt, browser, isInstalled, platform, promptInstall, online, updateReady, applyUpdate }}>
       {children}
     </PwaContext.Provider>
   );
