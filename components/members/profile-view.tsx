@@ -87,7 +87,7 @@ export function ProfileView({
               <Link key={d.id} href={`/dashboard/departments/${d.id}`} className="inline-flex items-center gap-1.5 text-xs text-slate-300 bg-uec-elevated border border-uec-border rounded-md px-2 py-1 hover:text-white">
                 <span className="h-2 w-2 rounded-full" style={{ background: d.color }} />
                 {d.name}
-                {d.is_head && <span className="text-[10px] text-uec-cyan">· chef</span>}
+                {d.is_head && <span className="text-[10px] text-uec-red">· chef</span>}
               </Link>
             ))}
           </div>

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Image from "next/image";
 import { DatabaseZap, RotateCcw } from "lucide-react";
 
 export const dynamic = "force-dynamic";
@@ -50,14 +51,17 @@ export default async function MaintenancePage({ searchParams }: { searchParams: 
   return (
     <main className="min-h-screen bg-uec-bg flex items-center justify-center p-4">
       <div className="w-full max-w-lg rounded-2xl border border-uec-border bg-uec-surface p-8 space-y-5 text-center shadow-2xl">
-        <div className="mx-auto h-14 w-14 rounded-2xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-amber-400">
-          <DatabaseZap size={26} />
+        <div className="relative mx-auto h-20 w-20">
+          <Image src="/brand/uec-logo.webp" alt="UEC" fill sizes="80px" className="object-contain" priority />
+          <span className="absolute -bottom-1 -right-2 h-8 w-8 rounded-full bg-uec-red text-on-accent flex items-center justify-center ring-4 ring-uec-surface">
+            <DatabaseZap size={15} />
+          </span>
         </div>
         <div className="space-y-2">
           <h1 className="text-xl font-bold text-slate-100">{c.title}</h1>
           <p className="text-sm text-slate-400">{c.text} Réessayez dans quelques minutes.</p>
         </div>
-        <div className="rounded-xl bg-slate-900/60 border border-slate-800 p-4 text-left text-xs text-slate-400 space-y-1.5">
+        <div className="rounded-xl bg-uec-elevated border border-uec-border p-4 text-left rtl:text-right text-xs text-slate-400 space-y-1.5 break-words [&_code]:break-all">
           <p className="font-semibold text-slate-300">Pour l&apos;administrateur</p>
           <p>{c.admin}</p>
         </div>

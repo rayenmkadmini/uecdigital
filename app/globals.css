@@ -45,9 +45,59 @@ body {
 
 /* WCAG 2.1 AA compliant keyboard focus indicators */
 *:focus-visible {
-  outline: 2px solid #2563EB;
+  outline: 2px solid rgb(var(--uec-brand));
   outline-offset: 2px;
 }
+
+/* Installed app (PWA) and notched phones: respect the safe areas */
+.pt-safe { padding-top: env(safe-area-inset-top); }
+.pb-safe { padding-bottom: env(safe-area-inset-bottom); }
+.mb-safe { margin-bottom: env(safe-area-inset-bottom); }
+
+@keyframes shimmer {
+  0% { background-position: -400px 0; }
+  100% { background-position: 400px 0; }
+}
+
+/* Skeleton shimmer used by the loaders */
+.skeleton {
+  background: linear-gradient(90deg, rgb(var(--uec-elevated)) 0%, rgb(var(--uec-border)) 50%, rgb(var(--uec-elevated)) 100%);
+  background-size: 800px 100%;
+  animation: shimmer 1.6s ease-in-out infinite;
+  border-radius: 0.75rem;
+}
+
+/* Brand ring loader */
+.brand-ring {
+  background: conic-gradient(from 0deg, rgb(var(--uec-brand)) 0deg, rgb(var(--uec-brand) / 0.05) 300deg, rgb(var(--uec-brand)) 360deg);
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 4px), #000 calc(100% - 3px));
+  mask: radial-gradient(farthest-side, transparent calc(100% - 4px), #000 calc(100% - 3px));
+}
+
+/* Top navigation progress bar */
+.nav-progress {
+  background: linear-gradient(90deg, rgb(var(--uec-brand)), #ff4d57, rgb(var(--uec-brand)));
+  box-shadow: 0 0 10px rgb(var(--uec-brand) / 0.6);
+}
+
+/* Horizontal scrollers (Kanban, tabs) snap nicely on touch screens */
+.snap-scroll {
+  scroll-snap-type: x mandatory;
+  -webkit-overflow-scrolling: touch;
+}
+.snap-scroll > * {
+  scroll-snap-align: start;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton, .brand-ring, .animate-spin-slow, .animate-logo-breathe { animation: none !important; }
+}
+
+/* Standalone app: no rubber-band overscroll, no tap highlight */
+@media (display-mode: standalone) {
+  html, body { overscroll-behavior-y: none; }
+}
+* { -webkit-tap-highlight-color: transparent; }
 
 /* Smooth theme switch without animating every element on first paint */
 html.theme-transition,

@@ -315,7 +315,7 @@ export function MembersView({
                         <Mail size={12} className="text-slate-500" />
                         <span>{member.email}</span>
                       </p>
-                      <p className="text-[11px] text-uec-cyan font-medium flex items-center gap-1 mt-0.5">
+                      <p className="text-[11px] text-uec-red font-medium flex items-center gap-1 mt-0.5">
                         <Building2 size={11} />
                         <span>{member.department_name || "Sans pôle assigné"}</span>
                       </p>
@@ -366,7 +366,7 @@ export function MembersView({
           <div className="bg-uec-bg border border-white/10 rounded-2xl max-w-md w-full p-6 shadow-2xl shadow-black/90 relative">
             <button
               onClick={closeModal}
-              className="absolute top-4 right-4 rtl:right-auto rtl:left-4 p-1 rounded-lg text-slate-400 hover:text-white hover:bg-white/5 transition-colors focus:outline-none focus:ring-2 focus:ring-uec-blue"
+              className="absolute top-4 right-4 rtl:right-auto rtl:left-4 p-1 rounded-lg text-slate-400 hover:text-white hover:bg-white/5 transition-colors focus:outline-none focus:ring-2 focus:ring-uec-red"
               aria-label="Fermer"
             >
               <X size={18} />

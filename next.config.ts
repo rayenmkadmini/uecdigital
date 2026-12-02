@@ -20,6 +20,19 @@ const nextConfig: NextConfig = {
   async headers() {
     return [
       {
+        // Service worker: always revalidated so updates reach installed apps quickly
+        source: "/sw.js",
+        headers: [
+          { key: "Cache-Control", value: "no-cache, no-store, must-revalidate" },
+          { key: "Service-Worker-Allowed", value: "/" },
+          { key: "Content-Type", value: "application/javascript; charset=utf-8" },
+        ],
+      },
+      {
+        source: "/brand/:path*",
+        headers: [{ key: "Cache-Control", value: "public, max-age=604800, stale-while-revalidate=86400" }],
+      },
+      {
         source: "/:path*",
         headers: [
           {

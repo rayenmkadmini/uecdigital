@@ -281,5 +281,30 @@
     "light": "Light mode",
     "dark": "Dark mode",
     "system": "System"
+  },
+  "pwa": {
+    "install": "Install the app",
+    "installShort": "Install",
+    "installed": "App installed",
+    "installTitle": "Install UEC Digital",
+    "installText": "Open Digital Manager like a real app: full screen, home-screen icon, instant launch.",
+    "iosStep1": "Tap the Share button",
+    "iosStep2": "Choose “Add to Home Screen”",
+    "iosStep3": "Tap “Add”: the app opens full screen",
+    "desktopStep1": "In Chrome or Edge, open the ⋮ menu",
+    "desktopStep2": "Choose “Install UEC Digital” (or “Cast, save and share → Install”)",
+    "desktopStep3": "The app opens in its own window",
+    "offline": "You are offline — data shown may be out of date.",
+    "update": "A new version is available.",
+    "reload": "Update",
+    "loading": "Loading…"
+  },
+  "mobileNav": {
+    "home": "Home",
+    "tasks": "Tasks",
+    "meetings": "Meetings",
+    "approvals": "Review",
+    "documents": "Docs",
+    "menu": "Menu"
   }
 }

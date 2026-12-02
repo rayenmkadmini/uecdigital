@@ -9,6 +9,7 @@ import { useTranslation } from "@/lib/i18n/context";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 import { roleMeta } from "@/lib/labels";
+import { InstallAppButton } from "@/components/pwa/install-button";
 import {
   LayoutDashboard,
   FolderKanban,
@@ -115,9 +116,9 @@ export function AppSidebar({
 
       <aside
         className={cn(
-          "fixed top-0 bottom-0 z-50 flex flex-col bg-uec-bg border-r border-uec-border transition-all duration-300 select-none",
+          "fixed top-0 bottom-0 z-50 flex flex-col bg-uec-surface border-r border-uec-border transition-all duration-300 select-none pb-safe",
           dir === "rtl" ? "right-0 border-r-0 border-l" : "left-0",
-          collapsed ? "w-20" : "w-64",
+          collapsed ? "w-[17rem] lg:w-20" : "w-[17rem] lg:w-64",
           isMobileOpen
             ? "translate-x-0"
             : dir === "rtl"
@@ -126,25 +127,23 @@ export function AppSidebar({
         )}
         aria-label="Navigation principale"
       >
-        <div className="h-16 px-4 flex items-center justify-between border-b border-uec-border">
-          <Link href="/dashboard" className="flex items-center gap-3 overflow-hidden group" onClick={onCloseMobile}>
-            <div className="relative h-10 w-10 shrink-0 rounded-lg p-1 bg-uec-surface border border-uec-borderLight group-hover:border-uec-red/50 transition-colors">
-              <Image src="/assets/uec-shield.webp" alt="UEC" fill className="object-contain p-1" priority />
+        <div className="relative h-16 px-4 pt-safe box-content flex items-center justify-between bg-gradient-to-br from-uec-red to-uec-redHover text-on-accent overflow-hidden">
+          <span className="pointer-events-none absolute -right-6 -top-8 h-24 w-24 rounded-full bg-[#ffffff]/10" aria-hidden />
+          <Link href="/dashboard" className="relative flex items-center gap-3 overflow-hidden group" onClick={onCloseMobile}>
+            <div className="relative h-11 w-11 shrink-0 drop-shadow-[0_4px_10px_rgba(0,0,0,0.35)] transition-transform group-hover:scale-105">
+              <Image src="/brand/uec-logo.webp" alt="UEC" fill sizes="44px" className="object-contain" priority />
             </div>
             {!collapsed && (
               <div className="flex flex-col truncate">
-                <div className="flex items-center gap-1.5">
-                  <span className="font-bold text-sm text-white tracking-wider">DIGITAL</span>
-                  <span className="text-xs text-uec-red font-semibold uppercase">Manager</span>
-                </div>
-                <span className="text-[10px] text-uec-muted truncate tracking-tight">UEC — Espace Digital</span>
+                <span className="font-extrabold text-sm tracking-[0.14em] leading-tight">DIGITAL</span>
+                <span className="text-[11px] font-semibold uppercase tracking-[0.2em] opacity-85 leading-tight">Manager</span>
               </div>
             )}
           </Link>
 
           <button
             onClick={onToggleCollapse}
-            className="hidden lg:flex p-1.5 rounded-md text-uec-muted hover:text-white hover:bg-slate-800 transition-colors"
+            className="relative hidden lg:flex p-1.5 rounded-md text-on-accent/80 hover:text-on-accent hover:bg-[#000000]/15 transition-colors"
             title={collapsed ? "Agrandir le menu" : "Réduire le menu"}
           >
             {collapsed ? (
@@ -157,7 +156,7 @@ export function AppSidebar({
           </button>
         </div>
 
-        <div className="px-4 py-3 bg-uec-surface/70 border-b border-uec-border">
+        <div className="px-4 py-3 bg-uec-elevated/60 border-b border-uec-border">
           {!collapsed ? (
             <Link
               href={profile?.id ? `/dashboard/users/${profile.id}` : "/dashboard/settings"}
@@ -191,11 +190,9 @@ export function AppSidebar({
             if (!items.length) return null;
             return (
               <div key={section.title} className="space-y-1">
-                {!collapsed && (
-                  <p className="px-3 text-[10px] font-bold text-slate-500 uppercase tracking-[0.12em] mb-1.5">
-                    {section.title}
-                  </p>
-                )}
+                <p className={cn("px-3 text-[10px] font-bold text-slate-500 uppercase tracking-[0.12em] mb-1.5", collapsed && "lg:hidden")}>
+                  {section.title}
+                </p>
                 {items.map((item) => {
                   const active =
                     item.href === "/dashboard" ? pathname === "/dashboard" : pathname.startsWith(item.href);
@@ -208,29 +205,21 @@ export function AppSidebar({
                       title={collapsed ? item.title : undefined}
                       aria-current={active ? "page" : undefined}
                       className={cn(
-                        "flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition-all duration-150 group relative",
-                        collapsed && "justify-center px-0",
+                        "flex items-center gap-3 rounded-xl px-3 py-2.5 lg:py-2 text-sm transition-all duration-150 group relative",
+                        collapsed && "lg:justify-center lg:px-0",
                         active
-                          ? "bg-uec-red/10 text-white font-semibold"
-                          : "text-slate-400 hover:text-white hover:bg-slate-800/60"
+                          ? "bg-uec-red text-on-accent font-semibold shadow-brand"
+                          : "text-slate-400 hover:text-uec-red hover:bg-uec-red/5"
                       )}
                     >
-                      {active && (
-                        <span
-                          className={cn(
-                            "absolute top-1.5 bottom-1.5 w-0.5 rounded-full bg-uec-red",
-                            dir === "rtl" ? "right-0" : "left-0"
-                          )}
-                        />
-                      )}
                       <Icon
                         size={18}
                         className={cn(
                           "shrink-0 transition-colors",
-                          active ? "text-uec-red" : "text-slate-500 group-hover:text-slate-300"
+                          active ? "text-on-accent" : "text-slate-500 group-hover:text-uec-red"
                         )}
                       />
-                      {!collapsed && <span className="truncate">{item.title}</span>}
+                      <span className={cn("truncate", collapsed && "lg:hidden")}>{item.title}</span>
                     </Link>
                   );
                 })}
@@ -239,13 +228,10 @@ export function AppSidebar({
           })}
         </nav>
 
-        {!collapsed && (
-          <div className="p-4 border-t border-uec-border">
-            <p className="text-[10px] text-slate-500 leading-relaxed">
-              Planification · Exécution · Suivi · Évaluation
-            </p>
-          </div>
-        )}
+        <div className={cn("p-3 border-t border-uec-border space-y-2", collapsed && "lg:hidden")}>
+          <InstallAppButton variant="card" onDone={onCloseMobile} />
+          <p className="px-1 text-[10px] text-slate-500 leading-relaxed">Planification · Exécution · Suivi · Évaluation</p>
+        </div>
       </aside>
     </>
   );

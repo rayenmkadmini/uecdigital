@@ -18,15 +18,15 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
       primary:
         "bg-uec-red text-on-accent hover:bg-uec-redHover shadow-lg shadow-uec-red/20 focus:ring-uec-red border border-uec-red/30",
       secondary:
-        "bg-uec-elevated text-uec-text hover:bg-uec-surface hover:text-white border border-uec-border focus:ring-uec-blue",
+        "bg-uec-elevated text-uec-text hover:bg-uec-surface hover:text-white border border-uec-border focus:ring-uec-red",
       danger:
         "bg-red-600 text-on-accent hover:bg-red-700 shadow-md shadow-red-600/20 focus:ring-red-500",
       outline:
-        "bg-transparent text-uec-text border border-uec-border hover:bg-uec-surface/60 hover:border-uec-borderLight focus:ring-uec-blue",
+        "bg-transparent text-uec-text border border-uec-border hover:bg-uec-surface/60 hover:border-uec-borderLight focus:ring-uec-red",
       ghost:
-        "bg-transparent text-uec-muted hover:text-uec-text hover:bg-uec-surface/50 focus:ring-uec-blue",
+        "bg-transparent text-uec-muted hover:text-uec-text hover:bg-uec-surface/50 focus:ring-uec-red",
       cyan:
-        "bg-uec-cyan text-gray-950 font-semibold hover:bg-cyan-300 shadow-md shadow-cyan-400/20 focus:ring-uec-cyan",
+        "bg-uec-red/10 text-uec-red font-semibold border border-uec-red/30 hover:bg-uec-red/15 focus:ring-uec-red",
     };
 
     const sizes = {

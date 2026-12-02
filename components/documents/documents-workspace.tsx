@@ -220,7 +220,7 @@ export function DocumentsWorkspace({
             </div>
           )}
 
-          <div className="bg-uec-surface border border-uec-border rounded-xl overflow-hidden">
+          <div className="bg-uec-surface border border-uec-border rounded-xl overflow-x-auto">
             {documents.length === 0 ? (
               <div className="py-14 text-center space-y-2">
                 <FileStack className="mx-auto text-slate-600" size={34} />
@@ -680,7 +680,7 @@ function DocumentPanel({
                       </div>
                       {active && (
                         <div className="flex items-center gap-2">
-                          <code className="flex-1 truncate text-[11px] text-uec-cyan">{url}</code>
+                          <code className="flex-1 truncate text-[11px] text-uec-red">{url}</code>
                           <button
                             onClick={() => {
                               navigator.clipboard.writeText(url);

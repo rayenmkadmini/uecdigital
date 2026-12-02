@@ -300,10 +300,10 @@ export function KpiTile({
     violet: "text-violet-400 bg-violet-500/10",
   };
   const body = (
-    <div className="bg-uec-surface border border-uec-border rounded-xl p-4 flex items-start gap-3 h-full hover:border-uec-borderLight transition-colors">
-      {icon && <span className={cn("h-10 w-10 rounded-lg flex items-center justify-center shrink-0", tones[tone])}>{icon}</span>}
-      <div className="min-w-0">
-        <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">{label}</p>
+    <div className="min-w-0 bg-uec-surface border border-uec-border rounded-2xl p-3.5 sm:p-4 flex flex-col items-start gap-2.5 h-full hover:border-uec-red/40 hover:shadow-brand/10 transition-colors">
+      {icon && <span className={cn("h-9 w-9 sm:h-10 sm:w-10 rounded-xl flex items-center justify-center shrink-0", tones[tone])}>{icon}</span>}
+      <div className="min-w-0 w-full">
+        <p className="text-[10.5px] sm:text-[11px] font-semibold uppercase tracking-normal text-slate-500 truncate">{label}</p>
         <p className="text-2xl font-bold text-white leading-tight mt-0.5">{value}</p>
         {sub && <p className="text-[11px] text-slate-400 mt-0.5 truncate">{sub}</p>}
       </div>
@@ -335,15 +335,15 @@ export function Section({
   bodyClassName?: string;
 }) {
   return (
-    <section className={cn("bg-uec-surface border border-uec-border rounded-xl", className)}>
-      <header className="px-5 py-4 border-b border-uec-border flex items-start justify-between gap-3">
+    <section className={cn("min-w-0 bg-uec-surface border border-uec-border rounded-2xl", className)}>
+      <header className="px-4 sm:px-5 py-3.5 sm:py-4 border-b border-uec-border flex items-start justify-between gap-3">
         <div className="min-w-0">
           <h2 className="text-sm font-bold text-white">{title}</h2>
           {description && <p className="text-xs text-slate-400 mt-0.5">{description}</p>}
         </div>
         {actions && <div className="flex items-center gap-2 shrink-0">{actions}</div>}
       </header>
-      <div className={cn("p-5", bodyClassName)}>{children}</div>
+      <div className={cn("p-4 sm:p-5", bodyClassName)}>{children}</div>
     </section>
   );
 }

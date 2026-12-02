@@ -138,7 +138,7 @@ export function MeetingDetail({
               </span>
             )}
             {meeting.meeting_link && (
-              <a href={meeting.meeting_link} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-uec-cyan hover:underline">
+              <a href={meeting.meeting_link} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-uec-red hover:underline">
                 <Video size={13} /> Rejoindre la visio
               </a>
             )}
@@ -201,10 +201,10 @@ export function MeetingDetail({
       <div className="grid xl:grid-cols-[1fr_360px] gap-6">
         <div className="space-y-6 min-w-0">
           <div className="grid md:grid-cols-2 gap-6">
-            <Section title={<span className="flex items-center gap-2"><Target size={14} className="text-uec-cyan" /> Objectifs</span>}>
+            <Section title={<span className="flex items-center gap-2"><Target size={14} className="text-uec-red" /> Objectifs</span>}>
               <p className="text-sm text-slate-300 whitespace-pre-wrap">{meeting.objectives || meeting.description || "—"}</p>
             </Section>
-            <Section title={<span className="flex items-center gap-2"><ListOrdered size={14} className="text-uec-cyan" /> Ordre du jour</span>}>
+            <Section title={<span className="flex items-center gap-2"><ListOrdered size={14} className="text-uec-red" /> Ordre du jour</span>}>
               {meeting.agenda.length ? (
                 <ol className="space-y-1.5">
                   {meeting.agenda.map((a, i) => (
@@ -275,7 +275,7 @@ export function MeetingDetail({
                         className="text-slate-400 hover:text-white mt-0.5"
                         aria-label="Sélectionner la décision"
                       >
-                        {checked ? <SquareCheck size={16} className="text-uec-cyan" /> : <Square size={16} />}
+                        {checked ? <SquareCheck size={16} className="text-uec-red" /> : <Square size={16} />}
                       </button>
                     ) : (
                       <CheckCircle2 size={16} className={cn("mt-0.5", d.status === "DONE" ? "text-emerald-400" : "text-slate-600")} />
@@ -291,7 +291,7 @@ export function MeetingDetail({
                           </span>
                         )}
                         {d.task_id && (
-                          <Link href={`/dashboard/tasks/${d.task_id}`} className="text-uec-cyan hover:underline">
+                          <Link href={`/dashboard/tasks/${d.task_id}`} className="text-uec-red hover:underline">
                             Tâche : {d.task_status ? statusMeta(d.task_status).label : "ouvrir"}
                           </Link>
                         )}

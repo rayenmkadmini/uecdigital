@@ -321,7 +321,7 @@ export function ProjectModal({
           <div>
             <div className="flex justify-between items-center text-xs mb-1">
               <label className="font-semibold text-slate-300">Progression globale</label>
-              <span className="font-mono text-uec-cyan font-bold">{progress}%</span>
+              <span className="font-mono text-uec-red font-bold">{progress}%</span>
             </div>
             <input
               type="range"

@@ -10,6 +10,7 @@ import { TrendChart } from "@/components/charts/charts";
 import { LOAD_LEVEL_META, formatShortDate, priorityMeta, relativeTime } from "@/lib/labels";
 import type { DashboardData } from "@/lib/data/dashboard";
 import { cn } from "@/lib/utils";
+import { SmartBrief } from "./smart-brief";
 import {
   Users,
   Activity,
@@ -42,7 +43,8 @@ export function DashboardOverview({
   canCreateMeeting: boolean;
 }) {
   const { kpis } = data;
-  const hour = new Date().getHours();
+  // Same result on server and client (fixed time zone) — avoids hydration mismatches
+  const hour = Number(new Intl.DateTimeFormat("fr-FR", { hour: "numeric", hourCycle: "h23", timeZone: "Africa/Tunis" }).format(new Date()));
   const greeting = hour < 12 ? "Bonjour" : hour < 18 ? "Bon après-midi" : "Bonsoir";
   const scopeLabel =
     data.scope === "global" ? "Vue globale — tous les départements" : data.scope === "department" ? `Département ${departmentName ?? ""}` : "Mon espace de travail";
@@ -52,15 +54,15 @@ export function DashboardOverview({
       <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
         <div>
           <p className="text-xs uppercase tracking-[0.15em] text-uec-red font-bold">{scopeLabel}</p>
-          <h1 className="text-2xl lg:text-3xl font-bold text-white mt-1">
+          <h1 className="text-xl sm:text-2xl lg:text-3xl font-bold text-white mt-1">
             {greeting}, {userName.split(" ")[0]} 👋
           </h1>
           <p className="text-sm text-slate-400 mt-1">
             {roleLabel}
-            {departmentName ? ` · ${departmentName}` : ""} — {new Intl.DateTimeFormat("fr-FR", { weekday: "long", day: "numeric", month: "long" }).format(new Date())}
+            {departmentName ? ` · ${departmentName}` : ""} — {new Intl.DateTimeFormat("fr-FR", { weekday: "long", day: "numeric", month: "long", timeZone: "Africa/Tunis" }).format(new Date())}
           </p>
         </div>
-        <div className="flex gap-2">
+        <div className="hidden sm:flex gap-2">
           {canCreateMeeting && (
             <Link href="/dashboard/meetings?new=1">
               <Button variant="outline" size="sm">
@@ -78,6 +80,8 @@ export function DashboardOverview({
         </div>
       </div>
 
+      <SmartBrief data={data} isLeader={canCreateTask} />
+
       <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-3">
         <KpiTile icon={<Users size={18} />} tone="violet" label={data.scope === "personal" ? "Mon équipe" : "Collaborateurs"} value={kpis.collaborators} href="/dashboard/users" />
         <KpiTile icon={<Activity size={18} />} tone="blue" label="Tâches actives" value={kpis.activeTasks} sub={`${kpis.upcomingDeadlines} deadline(s) sous 7 j`} href="/dashboard/tasks" />
@@ -92,7 +96,7 @@ export function DashboardOverview({
           title="Évolution des performances"
           description="8 dernières semaines — tâches terminées et points pondérés par la complexité."
           actions={
-            <Link href="/dashboard/performance" className="text-xs text-uec-cyan hover:underline inline-flex items-center gap-1">
+            <Link href="/dashboard/performance" className="text-xs text-uec-red hover:underline inline-flex items-center gap-1">
               Détails <ArrowRight size={12} />
             </Link>
           }
@@ -140,8 +144,10 @@ export function DashboardOverview({
                     {formatShortDate(t.deadline, true)} · {relativeTime(t.deadline)}
                   </p>
                 </div>
-                <Badge variant={priorityMeta(t.priority).variant}>{priorityMeta(t.priority).label}</Badge>
-                <AvatarStack people={t.assignees.map((a) => ({ name: a.full_name, src: a.avatar_url }))} max={2} />
+                <Badge variant={priorityMeta(t.priority).variant} className="shrink-0">{priorityMeta(t.priority).label}</Badge>
+                <span className="hidden sm:flex shrink-0">
+                  <AvatarStack people={t.assignees.map((a) => ({ name: a.full_name, src: a.avatar_url }))} max={2} />
+                </span>
               </Link>
             );
           })}
@@ -181,8 +187,8 @@ export function DashboardOverview({
           {data.atRisk.length === 0 && <p className="text-sm text-slate-500">Aucune tâche à risque détectée. ✅</p>}
           {data.atRisk.map((r) => (
             <Link key={r.task_id} href={`/dashboard/tasks/${r.task_id}`} className="block rounded-lg border border-uec-border p-2.5 hover:border-uec-borderLight">
-              <div className="flex items-center gap-2">
-                <Badge variant={r.risk_level === "CRITICAL" ? "danger" : r.risk_level === "HIGH" ? "warning" : "pending"}>
+              <div className="flex items-center gap-2 min-w-0">
+                <Badge className="shrink-0" variant={r.risk_level === "CRITICAL" ? "danger" : r.risk_level === "HIGH" ? "warning" : "pending"}>
                   {r.risk_level === "CRITICAL" ? "Critique" : r.risk_level === "HIGH" ? "Élevé" : "Modéré"}
                 </Badge>
                 <p className="text-sm text-white truncate">{r.title}</p>
@@ -230,14 +236,14 @@ export function DashboardOverview({
           title={<span className="flex items-center gap-2"><Megaphone size={15} className="text-uec-red" /> Annonces</span>}
           bodyClassName="space-y-3"
           actions={
-            <Link href="/dashboard/announcements" className="text-xs text-uec-cyan hover:underline">
+            <Link href="/dashboard/announcements" className="text-xs text-uec-red hover:underline">
               Toutes
             </Link>
           }
         >
           {data.announcements.length === 0 && <p className="text-sm text-slate-500">Aucune annonce.</p>}
           {data.announcements.map((a) => (
-            <div key={a.id} className="border-l-2 pl-3" style={{ borderColor: a.priority === "URGENT" ? "#D62839" : a.priority === "IMPORTANT" ? "#F59E0B" : "#64748B" }}>
+            <div key={a.id} className="border-l-2 pl-3" style={{ borderColor: a.priority === "URGENT" ? "#CC0F18" : a.priority === "IMPORTANT" ? "#F59E0B" : "#64748B" }}>
               <p className="text-sm font-semibold text-white">{a.title}</p>
               <p className="text-xs text-slate-400 line-clamp-2">{a.content}</p>
               <p className="text-[10px] text-slate-500 mt-0.5">{relativeTime(a.published_at)}</p>

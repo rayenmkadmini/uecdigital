@@ -2,6 +2,7 @@
 
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { usePathname, useRouter } from "next/navigation";
 import { useAuth } from "@/lib/auth/auth-context";
 import { useTranslation, type Locale } from "@/lib/i18n/context";
@@ -12,6 +13,7 @@ import { CommandPalette } from "@/components/shell/command-palette";
 import { createClient } from "@/lib/supabase/client";
 import { roleMeta, relativeTime } from "@/lib/labels";
 import { cn } from "@/lib/utils";
+import { InstallAppButton } from "@/components/pwa/install-button";
 import {
   markNotificationAsReadAction,
   markAllNotificationsAsReadAction,
@@ -238,7 +240,7 @@ export function AppHeader({ onOpenMobileMenu }: AppHeaderProps) {
   ];
   const meta = roleMeta(role);
   const iconBtn =
-    "relative p-2 text-slate-400 hover:text-white hover:bg-white/5 rounded-lg border border-white/10 transition-all";
+    "relative h-9 w-9 flex items-center justify-center text-slate-400 hover:text-uec-red hover:bg-uec-red/5 rounded-lg border border-uec-border transition-all";
   const panel = cn(
     "absolute top-full mt-2 bg-uec-surface border border-uec-border rounded-2xl shadow-2xl shadow-black/40 z-50",
     dir === "rtl" ? "left-0" : "right-0"
@@ -248,23 +250,26 @@ export function AppHeader({ onOpenMobileMenu }: AppHeaderProps) {
     <>
       <header
         ref={headerRef}
-        className="h-16 bg-uec-bg/95 backdrop-blur-md border-b border-uec-border px-4 lg:px-6 flex items-center justify-between sticky top-0 z-30"
+        className="h-16 box-content pt-safe bg-uec-surface/90 backdrop-blur-md border-b border-uec-border px-3 sm:px-4 lg:px-6 flex items-center justify-between gap-2 sticky top-0 z-30"
       >
         <div className="flex items-center gap-3 min-w-0">
-          <button onClick={onOpenMobileMenu} className={cn(iconBtn, "lg:hidden")} aria-label="Ouvrir le menu">
+          <Link href="/dashboard" className="lg:hidden relative h-9 w-9 shrink-0" aria-label="Accueil">
+            <Image src="/brand/uec-logo.webp" alt="UEC" fill sizes="36px" className="object-contain" />
+          </Link>
+          <button onClick={onOpenMobileMenu} className={cn(iconBtn, "hidden md:flex lg:hidden")} aria-label="Ouvrir le menu">
             <Menu size={18} />
           </button>
           <nav aria-label="Fil d'Ariane" className="flex items-center gap-1.5 text-xs lg:text-sm min-w-0">
-            <Link href="/dashboard" className="text-slate-400 hover:text-white font-semibold">
+            <Link href="/dashboard" className={cn("text-slate-400 hover:text-white font-semibold shrink-0", crumbs.length > 0 && "hidden sm:inline")}>
               {t("nav.dashboard")}
             </Link>
             {crumbs.map((c, i) => (
               <React.Fragment key={c.href}>
-                <span className="text-slate-600">/</span>
+                <span className={cn("text-slate-600", i === 0 && "hidden sm:inline", i < crumbs.length - 1 && "hidden sm:inline")}>/</span>
                 {i === crumbs.length - 1 ? (
                   <span className="font-bold text-white truncate">{c.label}</span>
                 ) : (
-                  <Link href={c.href} className="text-slate-400 hover:text-white truncate">
+                  <Link href={c.href} className="hidden sm:inline text-slate-400 hover:text-white truncate">
                     {c.label}
                   </Link>
                 )}
@@ -281,7 +286,7 @@ export function AppHeader({ onOpenMobileMenu }: AppHeaderProps) {
             aria-label="Recherche globale"
           >
             <span className="flex items-center gap-2 truncate">
-              <Search size={14} className="text-uec-cyan group-hover:text-uec-red shrink-0" />
+              <Search size={14} className="text-uec-red group-hover:text-uec-red shrink-0" />
               <span className="truncate">Rechercher tâches, réunions, docs…</span>
             </span>
             <kbd className="hidden sm:inline-flex items-center gap-0.5 text-[10px] font-mono text-slate-400 bg-white/5 border border-white/10 px-1.5 py-0.5 rounded">
@@ -292,6 +297,8 @@ export function AppHeader({ onOpenMobileMenu }: AppHeaderProps) {
             <Search size={16} />
           </button>
 
+          <InstallAppButton variant="header" />
+
           <button
             type="button"
             onClick={toggleTheme}
@@ -299,7 +306,7 @@ export function AppHeader({ onOpenMobileMenu }: AppHeaderProps) {
             aria-label={resolvedTheme === "dark" ? t("theme.light") : t("theme.dark")}
             title={resolvedTheme === "dark" ? t("theme.light") : t("theme.dark")}
           >
-            {resolvedTheme === "dark" ? <Sun size={16} className="text-amber-300" /> : <Moon size={16} className="text-indigo-500" />}
+            {resolvedTheme === "dark" ? <Sun size={16} className="text-amber-300" /> : <Moon size={16} />}
           </button>
 
           <div className="relative hidden sm:block">
@@ -308,7 +315,7 @@ export function AppHeader({ onOpenMobileMenu }: AppHeaderProps) {
               className="flex items-center gap-1.5 px-2.5 py-2 rounded-lg text-xs font-semibold text-slate-300 hover:text-white hover:bg-white/5 border border-white/10"
               aria-label="Langue"
             >
-              <Globe size={14} className="text-uec-cyan" />
+              <Globe size={14} className="text-uec-red" />
               <span className="uppercase">{locale}</span>
             </button>
             {openMenu === "lang" && (
@@ -349,14 +356,14 @@ export function AppHeader({ onOpenMobileMenu }: AppHeaderProps) {
               )}
             </button>
             {openMenu === "notif" && (
-              <div className={cn(panel, "w-[22rem] sm:w-[26rem] p-3")}>
+              <div className={cn(panel, "max-sm:fixed max-sm:inset-x-2 max-sm:top-[calc(4.25rem+env(safe-area-inset-top))] max-sm:mt-0 max-sm:w-auto sm:w-[26rem] p-3")}>
                 <div className="flex items-center justify-between pb-2.5 border-b border-uec-border">
                   <span className="text-xs font-bold text-white uppercase tracking-wider">
                     Notifications {unreadCount > 0 && <span className="text-uec-red">· {unreadCount}</span>}
                   </span>
                   <div className="flex items-center gap-3 text-[11px]">
                     {unreadCount > 0 && (
-                      <button onClick={handleMarkAllRead} className="text-uec-cyan hover:underline flex items-center gap-1">
+                      <button onClick={handleMarkAllRead} className="text-uec-red hover:underline flex items-center gap-1">
                         <Check size={12} /> Tout lire
                       </button>
                     )}

@@ -55,7 +55,7 @@ export const Textarea = React.forwardRef<HTMLTextAreaElement, TextareaProps>(
           maxLength={maxLength}
           aria-invalid={!!error}
           className={cn(
-            "w-full bg-uec-surface text-slate-100 placeholder-slate-500 text-xs sm:text-sm rounded-lg border border-uec-border hover:border-slate-700 focus:border-uec-blue focus:ring-1 focus:ring-uec-blue focus:outline-none transition-all duration-150 p-3 min-h-[90px] resize-y leading-relaxed disabled:opacity-50 disabled:cursor-not-allowed",
+            "w-full bg-uec-surface text-slate-100 placeholder-slate-500 text-xs sm:text-sm rounded-lg border border-uec-border hover:border-slate-700 focus:border-uec-blue focus:ring-1 focus:ring-uec-red focus:outline-none transition-all duration-150 p-3 min-h-[90px] resize-y leading-relaxed disabled:opacity-50 disabled:cursor-not-allowed",
             error ? "border-rose-500 focus:border-rose-500 focus:ring-rose-500" : "",
             className
           )}

@@ -163,7 +163,7 @@ export function CommandPalette({ isOpen, onClose }: CommandPaletteProps) {
       <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={onClose} />
       <div className="relative w-full max-w-2xl bg-uec-surface border border-uec-border rounded-2xl shadow-2xl overflow-hidden">
         <div className="flex items-center gap-3 px-4 border-b border-uec-border">
-          {isSearching ? <Loader2 size={18} className="text-uec-cyan animate-spin" /> : <Search size={18} className="text-uec-cyan" />}
+          {isSearching ? <Loader2 size={18} className="text-uec-red animate-spin" /> : <Search size={18} className="text-uec-red" />}
           <input
             ref={inputRef}
             value={query}

@@ -15,7 +15,7 @@ export default function NotFound() {
       <div className="w-full max-w-md z-10 text-center space-y-6">
         <div className="relative h-20 w-20 mx-auto rounded-2xl p-2.5 bg-uec-surface border border-uec-borderLight shadow-2xl shadow-uec-red/20">
           <Image
-            src="/assets/uec-shield.webp"
+            src="/brand/uec-logo.webp"
             alt="UEC Shield"
             fill
             className="object-contain p-2"

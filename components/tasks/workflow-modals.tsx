@@ -77,7 +77,7 @@ export function DeliverableModal({
               </div>
             ))}
             {links.length < 10 && (
-              <button type="button" onClick={() => setLinks([...links, ""])} className="text-xs text-uec-cyan hover:underline inline-flex items-center gap-1">
+              <button type="button" onClick={() => setLinks([...links, ""])} className="text-xs text-uec-red hover:underline inline-flex items-center gap-1">
                 <Plus size={12} /> Ajouter un lien
               </button>
             )}

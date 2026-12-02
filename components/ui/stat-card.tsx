@@ -28,7 +28,7 @@ export function StatCard({
   const accentBorders = {
     red: "hover:border-uec-red/50 hover:shadow-uec-red/10",
     blue: "hover:border-uec-blue/50 hover:shadow-uec-blue/10",
-    cyan: "hover:border-uec-cyan/50 hover:shadow-uec-cyan/10",
+    cyan: "hover:border-uec-red/50 hover:shadow-uec-cyan/10",
     gold: "hover:border-amber-500/50 hover:shadow-amber-500/10",
     green: "hover:border-emerald-500/50 hover:shadow-emerald-500/10",
   };

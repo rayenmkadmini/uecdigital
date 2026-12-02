@@ -60,7 +60,7 @@ export function Modal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md transition-all animate-in fade-in duration-200"
+      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center sm:p-4 bg-[#000000]/60 backdrop-blur-sm transition-all animate-in fade-in duration-200"
       onClick={onClose}
       role="dialog"
       aria-modal="true"
@@ -68,16 +68,17 @@ export function Modal({
     >
       <div
         className={cn(
-          "bg-uec-bg border border-white/10 rounded-2xl w-full p-6 shadow-2xl shadow-black/90 relative max-h-[90vh] overflow-y-auto text-white",
+          "bg-uec-surface border border-uec-border rounded-t-3xl sm:rounded-2xl w-full p-5 sm:p-6 pb-[calc(1.25rem+env(safe-area-inset-bottom))] sm:pb-6 shadow-2xl relative max-h-[92dvh] sm:max-h-[90vh] overflow-y-auto overscroll-contain text-white animate-fade-up",
           maxWidthClasses[maxWidth],
           className
         )}
         onClick={(e) => e.stopPropagation()}
       >
+        <div className="sm:hidden mx-auto -mt-1.5 mb-3 h-1.5 w-10 rounded-full bg-uec-border" aria-hidden />
         {showCloseButton && (
           <button
             onClick={onClose}
-            className="absolute top-4 right-4 rtl:right-auto rtl:left-4 p-1.5 text-slate-400 hover:text-white hover:bg-white/5 rounded-lg transition-colors focus:outline-none focus:ring-2 focus:ring-uec-blue"
+            className="absolute top-4 right-4 rtl:right-auto rtl:left-4 p-1.5 text-slate-400 hover:text-white hover:bg-white/5 rounded-lg transition-colors focus:outline-none focus:ring-2 focus:ring-uec-red"
             aria-label={t("actions.close")}
           >
             <X size={18} />

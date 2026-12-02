@@ -244,7 +244,7 @@ export function SettingsView({
           ].map((p) => (
             <label key={p.key} className="flex items-center justify-between gap-4 text-sm text-slate-300">
               {p.label}
-              <input type="checkbox" checked={prefs[p.key]} onChange={(e) => savePrefs({ [p.key]: e.target.checked })} className="h-4 w-4 accent-[#D62839]" />
+              <input type="checkbox" checked={prefs[p.key]} onChange={(e) => savePrefs({ [p.key]: e.target.checked })} className="h-4 w-4 accent-[#CC0F18]" />
             </label>
           ))}
         </div>
@@ -258,8 +258,8 @@ export function SettingsView({
         )}
         {!drive.configured ? (
           <p className="text-sm text-slate-400">
-            Intégration non configurée. Un administrateur doit renseigner <code className="text-uec-cyan">GOOGLE_CLIENT_ID</code>,{" "}
-            <code className="text-uec-cyan">GOOGLE_CLIENT_SECRET</code> et <code className="text-uec-cyan">GOOGLE_TOKEN_ENCRYPTION_KEY</code>.
+            Intégration non configurée. Un administrateur doit renseigner <code className="text-uec-red">GOOGLE_CLIENT_ID</code>,{" "}
+            <code className="text-uec-red">GOOGLE_CLIENT_SECRET</code> et <code className="text-uec-red">GOOGLE_TOKEN_ENCRYPTION_KEY</code>.
           </p>
         ) : drive.connected ? (
           <div className="flex items-center justify-between gap-3">

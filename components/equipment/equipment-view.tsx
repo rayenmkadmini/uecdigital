@@ -510,7 +510,7 @@ export function EquipmentView({ initialEquipment, userRole }: EquipmentViewProps
                 <CardHeader className="pb-3 border-b border-uec-border">
                   <div className="flex items-center justify-between gap-2 mb-2">
                     <div className="flex items-center gap-1.5">
-                      <span className="font-mono text-[10px] font-bold text-uec-cyan bg-slate-900 border border-slate-700 px-2 py-0.5 rounded">
+                      <span className="font-mono text-[10px] font-bold text-uec-red bg-slate-900 border border-slate-700 px-2 py-0.5 rounded">
                         {eq.code}
                       </span>
                       <span className="text-[10px] text-slate-400 flex items-center gap-1">
@@ -674,7 +674,7 @@ export function EquipmentView({ initialEquipment, userRole }: EquipmentViewProps
           <div className="bg-uec-bg border border-white/10 rounded-2xl w-full max-w-lg shadow-2xl shadow-black/90 p-6 relative">
             <button
               onClick={() => setIsAddOpen(false)}
-              className="absolute top-4 right-4 rtl:right-auto rtl:left-4 p-1 rounded-lg text-slate-400 hover:text-white hover:bg-white/5 transition-colors focus:outline-none focus:ring-2 focus:ring-uec-blue"
+              className="absolute top-4 right-4 rtl:right-auto rtl:left-4 p-1 rounded-lg text-slate-400 hover:text-white hover:bg-white/5 transition-colors focus:outline-none focus:ring-2 focus:ring-uec-red"
               aria-label="Fermer"
             >
               <X size={20} />
@@ -815,7 +815,7 @@ export function EquipmentView({ initialEquipment, userRole }: EquipmentViewProps
           <div className="bg-uec-bg border border-white/10 rounded-2xl w-full max-w-md shadow-2xl shadow-black/90 p-6 relative">
             <button
               onClick={() => setLoanTarget(null)}
-              className="absolute top-4 right-4 rtl:right-auto rtl:left-4 p-1 rounded-lg text-slate-400 hover:text-white hover:bg-white/5 transition-colors focus:outline-none focus:ring-2 focus:ring-uec-blue"
+              className="absolute top-4 right-4 rtl:right-auto rtl:left-4 p-1 rounded-lg text-slate-400 hover:text-white hover:bg-white/5 transition-colors focus:outline-none focus:ring-2 focus:ring-uec-red"
               aria-label="Fermer"
             >
               <X size={20} />
@@ -884,7 +884,7 @@ export function EquipmentView({ initialEquipment, userRole }: EquipmentViewProps
           <div className="bg-uec-bg border border-white/10 rounded-2xl w-full max-w-md shadow-2xl shadow-black/90 p-6 relative">
             <button
               onClick={() => setReturnTarget(null)}
-              className="absolute top-4 right-4 rtl:right-auto rtl:left-4 p-1 rounded-lg text-slate-400 hover:text-white hover:bg-white/5 transition-colors focus:outline-none focus:ring-2 focus:ring-uec-blue"
+              className="absolute top-4 right-4 rtl:right-auto rtl:left-4 p-1 rounded-lg text-slate-400 hover:text-white hover:bg-white/5 transition-colors focus:outline-none focus:ring-2 focus:ring-uec-red"
               aria-label="Fermer"
             >
               <X size={20} />
@@ -963,7 +963,7 @@ export function EquipmentView({ initialEquipment, userRole }: EquipmentViewProps
                 setRejectTarget(null);
                 setRejectionReason("");
               }}
-              className="absolute top-4 right-4 rtl:right-auto rtl:left-4 p-1 rounded-lg text-slate-400 hover:text-white hover:bg-white/5 transition-colors focus:outline-none focus:ring-2 focus:ring-uec-blue"
+              className="absolute top-4 right-4 rtl:right-auto rtl:left-4 p-1 rounded-lg text-slate-400 hover:text-white hover:bg-white/5 transition-colors focus:outline-none focus:ring-2 focus:ring-uec-red"
               aria-label="Fermer"
             >
               <X size={20} />
