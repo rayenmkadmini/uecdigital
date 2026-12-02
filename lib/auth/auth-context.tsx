@@ -2,6 +2,7 @@
 
 import React, { createContext, useContext, useEffect, useState, useCallback } from "react";
 import { createClient } from "@/lib/supabase/client";
+import { hasPublicEnv } from "@/lib/env";
 import type { User } from "@supabase/supabase-js";
 import type { UserRole } from "@/lib/auth/rbac";
 
@@ -34,13 +35,15 @@ interface AuthContextType {
 const AuthContext = createContext<AuthContextType | null>(null);
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
-  const [supabase] = useState(() => createClient());
+  // null when Supabase is not configured: the app then only shows the maintenance page.
+  const [supabase] = useState(() => (hasPublicEnv() ? createClient() : null));
   const [user, setUser] = useState<User | null>(null);
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const [role, setRole] = useState<UserRole | null>(null);
   const [loading, setLoading] = useState(true);
 
   const fetchProfile = useCallback(async (userId: string, userEmail: string): Promise<UserProfile | null> => {
+    if (!supabase) return null;
     try {
       const [{ data: dbProfile, error: profileErr }, { data: memberships }, { data: led }] = await Promise.all([
         supabase
@@ -96,6 +99,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, [supabase]);
 
   const loadSession = useCallback(async () => {
+    if (!supabase) {
+      setLoading(false);
+      return;
+    }
     try {
       setLoading(true);
       const { data: { session } } = await supabase.auth.getSession();
@@ -131,6 +138,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     loadSession();
+    if (!supabase) return;
 
     const {
       data: { subscription },
@@ -159,7 +167,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const signOut = async () => {
     try {
-      await supabase.auth.signOut();
+      await supabase?.auth.signOut();
     } finally {
       setUser(null);
       setProfile(null);
