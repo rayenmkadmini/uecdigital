@@ -122,14 +122,14 @@ export function RequestDetailModal({
         {/* Main description */}
         <div className="space-y-1.5">
           <h4 className="text-xs font-semibold text-slate-300">Description et spécifications du livrable</h4>
-          <div className="p-3.5 rounded-lg bg-[#111827] border border-[#27354F] text-slate-200 text-xs whitespace-pre-wrap leading-relaxed">
+          <div className="p-3.5 rounded-lg bg-uec-surface border border-uec-borderLight text-slate-200 text-xs whitespace-pre-wrap leading-relaxed">
             {request.description}
           </div>
         </div>
 
         {/* Metadata Grid */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-          <div className="p-3 rounded-lg bg-[#172033] border border-[#27354F] space-y-2">
+          <div className="p-3 rounded-lg bg-uec-elevated border border-uec-borderLight space-y-2">
             <div className="flex items-center gap-2 text-slate-400">
               <User size={14} className="text-uec-blue" />
               <span>Demandeur :</span>
@@ -142,7 +142,7 @@ export function RequestDetailModal({
             </div>
           </div>
 
-          <div className="p-3 rounded-lg bg-[#172033] border border-[#27354F] space-y-2">
+          <div className="p-3 rounded-lg bg-uec-elevated border border-uec-borderLight space-y-2">
             <div className="flex items-center gap-2 text-slate-400">
               <Building2 size={14} className="text-uec-cyan" />
               <span>Pôle destinataire :</span>
@@ -158,7 +158,7 @@ export function RequestDetailModal({
 
         {/* Dates & Attachments */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-          <div className="p-3 rounded-lg bg-[#111827] border border-[#27354F] space-y-1 text-slate-400">
+          <div className="p-3 rounded-lg bg-uec-surface border border-uec-borderLight space-y-1 text-slate-400">
             <div className="flex items-center gap-1.5">
               <Calendar size={13} className="text-slate-400" />
               <span>Déposée le : {new Date(request.created_at).toLocaleDateString("fr-FR")} à {new Date(request.created_at).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })}</span>
@@ -171,7 +171,7 @@ export function RequestDetailModal({
             )}
           </div>
 
-          <div className="p-3 rounded-lg bg-[#111827] border border-[#27354F] space-y-1.5">
+          <div className="p-3 rounded-lg bg-uec-surface border border-uec-borderLight space-y-1.5">
             <div className="flex items-center gap-1.5 text-slate-400">
               <Paperclip size={13} />
               <span>Pièces jointes ({request.attachments?.length || 0})</span>
@@ -197,7 +197,7 @@ export function RequestDetailModal({
         </div>
 
         {/* Action bar */}
-        <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-[#1F2937]">
+        <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-uec-border">
           <div>
             {canDelete && (
               <Button
@@ -232,7 +232,7 @@ export function RequestDetailModal({
                   size="sm"
                   disabled={isPending}
                   onClick={() => onOpenReject?.(request)}
-                  className="bg-rose-600 hover:bg-rose-700 text-white"
+                  className="bg-rose-600 hover:bg-rose-700 text-on-accent"
                 >
                   <XCircle size={14} className="mr-1" />
                   Refuser
@@ -246,7 +246,7 @@ export function RequestDetailModal({
                 size="sm"
                 disabled={isPending}
                 onClick={() => onConvertToTask?.(request.id)}
-                className="bg-uec-red hover:bg-uec-red/90 text-white"
+                className="bg-uec-red hover:bg-uec-red/90 text-on-accent"
               >
                 <ArrowRight size={14} className="mr-1" />
                 Convertir en Tâche
@@ -259,7 +259,7 @@ export function RequestDetailModal({
                 size="sm"
                 disabled={isPending}
                 onClick={() => onComplete?.(request.id)}
-                className="bg-emerald-600 hover:bg-emerald-700 text-white"
+                className="bg-emerald-600 hover:bg-emerald-700 text-on-accent"
               >
                 <CheckCircle2 size={14} className="mr-1" />
                 Marquer Livré

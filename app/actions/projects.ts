@@ -3,7 +3,7 @@
 import { z } from "zod";
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
-import { requireProfile, AuthorizationError } from "@/lib/auth/rbac";
+import { requireProfile, AuthorizationError, isExecutiveRole } from "@/lib/auth/rbac";
 
 const ProjectCreateSchema = z.object({
   code: z
@@ -60,7 +60,7 @@ export async function createProjectAction(rawInput: unknown): Promise<ActionResp
     const data = parseResult.data;
 
     // RBAC Check: Only Super Admin or Coordinator of that specific department
-    const isSuperAdmin = profile.role === "SUPER_ADMIN";
+    const isSuperAdmin = isExecutiveRole(profile.role);
     const isDeptCoord = profile.role === "COORDINATOR" && department?.id === data.department_id;
 
     if (!isSuperAdmin && !isDeptCoord) {
@@ -179,7 +179,7 @@ export async function updateProjectAction(
       return { success: false, message: "Projet introuvable" };
     }
 
-    const isSuperAdmin = profile.role === "SUPER_ADMIN";
+    const isSuperAdmin = isExecutiveRole(profile.role);
     const isDeptCoord = profile.role === "COORDINATOR" && department?.id === project.department_id;
     const isManager = project.manager_id === user.id;
 
@@ -254,7 +254,7 @@ export async function deleteProjectAction(projectId: string): Promise<ActionResp
       return { success: false, message: "Projet introuvable" };
     }
 
-    const isSuperAdmin = profile.role === "SUPER_ADMIN";
+    const isSuperAdmin = isExecutiveRole(profile.role);
     const isDeptCoord = profile.role === "COORDINATOR" && department?.id === project.department_id;
 
     if (!isSuperAdmin && !isDeptCoord) {
@@ -320,7 +320,7 @@ export async function assignProjectMemberAction(
 
     if (!project) return { success: false, message: "Projet introuvable" };
 
-    const isSuperAdmin = profile.role === "SUPER_ADMIN";
+    const isSuperAdmin = isExecutiveRole(profile.role);
     const isDeptCoord = profile.role === "COORDINATOR" && department?.id === project.department_id;
 
     if (!isSuperAdmin && !isDeptCoord) {
@@ -382,7 +382,7 @@ export async function removeProjectMemberAction(
 
     if (!project) return { success: false, message: "Projet introuvable" };
 
-    const isSuperAdmin = profile.role === "SUPER_ADMIN";
+    const isSuperAdmin = isExecutiveRole(profile.role);
     const isDeptCoord = profile.role === "COORDINATOR" && department?.id === project.department_id;
 
     if (!isSuperAdmin && !isDeptCoord && user.id !== userId) {

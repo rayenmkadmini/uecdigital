@@ -196,7 +196,7 @@ export function AnnouncementsView({
             variant="primary"
             size="sm"
             onClick={() => setIsCreateOpen(true)}
-            className="bg-uec-red hover:bg-uec-red/90 text-white"
+            className="bg-uec-red hover:bg-uec-red/90 text-on-accent"
           >
             <Plus size={15} className="mr-1.5" />
             Publier une Annonce
@@ -244,8 +244,8 @@ export function AnnouncementsView({
                 onClick={() => setPriorityFilter(prio)}
                 className={`px-3 py-1.5 text-xs font-semibold rounded-md whitespace-nowrap transition-colors ${
                   priorityFilter === prio
-                    ? "bg-uec-red text-white"
-                    : "bg-[#111827] border border-[#1F2937] text-slate-400 hover:text-white"
+                    ? "bg-uec-red text-on-accent"
+                    : "bg-uec-surface border border-uec-border text-slate-400 hover:text-white"
                 }`}
               >
                 {prio === "ALL" ? "Toutes" : prio}
@@ -256,7 +256,7 @@ export function AnnouncementsView({
           <select
             value={deptFilter}
             onChange={(e) => setDeptFilter(e.target.value)}
-            className="bg-[#0B1020] text-xs text-white rounded-lg px-3 py-2 border border-[#1F2937] focus:border-uec-blue focus:outline-none"
+            className="bg-uec-bg text-xs text-white rounded-lg px-3 py-2 border border-uec-border focus:border-uec-blue focus:outline-none"
           >
             <option value="ALL">Tous les Destinataires</option>
             {departments.map((d) => (
@@ -301,7 +301,7 @@ export function AnnouncementsView({
                 key={ann.id}
                 className={`overflow-hidden transition-all ${
                   ann.is_pinned
-                    ? "border-amber-500/40 bg-gradient-to-r from-amber-950/20 via-[#111827] to-[#111827]"
+                    ? "border-amber-500/40 bg-gradient-to-r from-amber-950/20 via-uec-surface to-uec-surface"
                     : ""
                 }`}
               >
@@ -380,7 +380,7 @@ export function AnnouncementsView({
                     {ann.content}
                   </div>
 
-                  <div className="pt-2 border-t border-[#1F2937] flex items-center justify-between text-[11px] text-slate-400">
+                  <div className="pt-2 border-t border-uec-border flex items-center justify-between text-[11px] text-slate-400">
                     <span>
                       Diffusé par : <strong className="text-slate-200">{ann.author_name}</strong>
                     </span>
@@ -395,7 +395,7 @@ export function AnnouncementsView({
       {/* Creation Modal */}
       {isCreateOpen && (
         <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4 animate-in fade-in duration-150">
-          <div className="bg-[#0e0e12] border border-white/10 rounded-2xl w-full max-w-lg shadow-2xl shadow-black/90 p-6 relative">
+          <div className="bg-uec-bg border border-white/10 rounded-2xl w-full max-w-lg shadow-2xl shadow-black/90 p-6 relative">
             <button
               onClick={() => setIsCreateOpen(false)}
               className="absolute top-4 right-4 rtl:right-auto rtl:left-4 p-1 rounded-lg text-slate-400 hover:text-white hover:bg-white/5 transition-colors focus:outline-none focus:ring-2 focus:ring-uec-blue"
@@ -435,7 +435,7 @@ export function AnnouncementsView({
                         priority: e.target.value as any,
                       })
                     }
-                    className="w-full bg-[#0B1020] text-xs text-white rounded-lg px-3 py-2 border border-[#1F2937] focus:border-uec-blue focus:outline-none"
+                    className="w-full bg-uec-bg text-xs text-white rounded-lg px-3 py-2 border border-uec-border focus:border-uec-blue focus:outline-none"
                   >
                     <option value="NORMAL">Information (Normale)</option>
                     <option value="HIGH">Important (Haute)</option>
@@ -457,7 +457,7 @@ export function AnnouncementsView({
                         target_audience: e.target.value ? "DEPARTMENT" : "ALL",
                       })
                     }
-                    className="w-full bg-[#0B1020] text-xs text-white rounded-lg px-3 py-2 border border-[#1F2937] focus:border-uec-blue focus:outline-none"
+                    className="w-full bg-uec-bg text-xs text-white rounded-lg px-3 py-2 border border-uec-border focus:border-uec-blue focus:outline-none"
                   >
                     <option value="">Tous les membres UEC</option>
                     {departments.map((d) => (
@@ -479,7 +479,7 @@ export function AnnouncementsView({
                   value={formData.content}
                   onChange={(e) => setFormData({ ...formData, content: e.target.value })}
                   placeholder="Rédigez ici le contenu de la directive ou communication officielle..."
-                  className="w-full bg-[#0B1020] text-xs text-white placeholder-slate-500 rounded-lg p-3 border border-[#1F2937] focus:border-uec-blue focus:outline-none resize-none leading-relaxed"
+                  className="w-full bg-uec-bg text-xs text-white placeholder-slate-500 rounded-lg p-3 border border-uec-border focus:border-uec-blue focus:outline-none resize-none leading-relaxed"
                 />
               </div>
 
@@ -490,7 +490,7 @@ export function AnnouncementsView({
                     id="is_pinned"
                     checked={formData.is_pinned}
                     onChange={(e) => setFormData({ ...formData, is_pinned: e.target.checked })}
-                    className="rounded border-[#1F2937] text-uec-red focus:ring-uec-red"
+                    className="rounded border-uec-border text-uec-red focus:ring-uec-red"
                   />
                   <label htmlFor="is_pinned" className="text-xs text-slate-300 cursor-pointer">
                     Épingler en tête de liste (Visibilité prioritaire)
@@ -512,7 +512,7 @@ export function AnnouncementsView({
                   variant="primary"
                   size="sm"
                   disabled={isPending}
-                  className="bg-uec-red hover:bg-uec-red/90 text-white"
+                  className="bg-uec-red hover:bg-uec-red/90 text-on-accent"
                 >
                   {isPending ? "Diffusion..." : "Diffuser l'Annonce"}
                 </Button>

@@ -8,12 +8,12 @@ import { ArrowLeft, Home, ShieldAlert } from "lucide-react";
 
 export default function NotFound() {
   return (
-    <div className="min-h-screen bg-[#0B1020] flex flex-col justify-center items-center p-4 relative overflow-hidden">
+    <div className="min-h-screen bg-uec-bg flex flex-col justify-center items-center p-4 relative overflow-hidden">
       {/* Background glow */}
       <div className="absolute top-1/3 left-1/2 -translate-x-1/2 w-[500px] h-[300px] bg-uec-red/10 rounded-full blur-[140px] pointer-events-none" />
 
       <div className="w-full max-w-md z-10 text-center space-y-6">
-        <div className="relative h-20 w-20 mx-auto rounded-2xl p-2.5 bg-[#111827] border border-[#27354F] shadow-2xl shadow-uec-red/20">
+        <div className="relative h-20 w-20 mx-auto rounded-2xl p-2.5 bg-uec-surface border border-uec-borderLight shadow-2xl shadow-uec-red/20">
           <Image
             src="/assets/uec-shield.webp"
             alt="UEC Shield"
@@ -38,7 +38,7 @@ export default function NotFound() {
 
         <div className="pt-2 flex flex-col sm:flex-row items-center justify-center gap-3">
           <Link href="/dashboard" className="w-full sm:w-auto">
-            <Button variant="primary" className="w-full bg-uec-red hover:bg-uec-red/90 text-white">
+            <Button variant="primary" className="w-full bg-uec-red hover:bg-uec-red/90 text-on-accent">
               <Home size={15} className="mr-1.5" />
               <span>Tableau de bord</span>
             </Button>

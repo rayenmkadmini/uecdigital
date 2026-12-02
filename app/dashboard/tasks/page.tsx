@@ -1,30 +1,33 @@
-import { requireProfile } from "@/lib/auth/rbac";
+import { Suspense } from "react";
+import { requireProfile, isExecutiveRole } from "@/lib/auth/rbac";
 import { getTasks } from "@/lib/data/tasks";
-import { getProjects } from "@/lib/data/projects";
-import { getDepartments } from "@/lib/data/departments";
-import { getMembers } from "@/lib/data/members";
-import { TasksView } from "@/components/tasks/tasks-view";
+import { getActiveDepartments, getPeople, getProjectsLite } from "@/lib/data/people";
+import { TasksWorkspace } from "@/components/tasks/tasks-workspace";
 
 export const dynamic = "force-dynamic";
 
 export default async function TasksPage() {
-  const { profile } = await requireProfile();
-
-  const [tasks, projects, departments, members] = await Promise.all([
+  const ctx = await requireProfile();
+  const [tasks, departments, projects, people] = await Promise.all([
     getTasks(),
-    getProjects(),
-    getDepartments(),
-    getMembers({ isActive: true }),
+    getActiveDepartments(),
+    getProjectsLite(),
+    getPeople(),
   ]);
 
+  const manageable = isExecutiveRole(ctx.profile.role) ? departments.map((d) => d.id) : ctx.managedDepartmentIds;
+
   return (
-    <TasksView
-      tasks={tasks}
-      projects={projects}
-      departments={departments}
-      members={members}
-      userRole={profile.role}
-      currentUserId={profile.id}
-    />
+    <Suspense>
+      <TasksWorkspace
+        tasks={tasks}
+        departments={departments}
+        projects={projects}
+        people={people}
+        currentUserId={ctx.profile.id}
+        canCreate={manageable.length > 0}
+        manageableDepartmentIds={manageable}
+      />
+    </Suspense>
   );
 }

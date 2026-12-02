@@ -5,7 +5,7 @@ export default function DashboardLoading() {
   return (
     <div className="space-y-6 animate-pulse">
       {/* Header Skeleton */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2 border-b border-[#1F2937]/50">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2 border-b border-uec-border/50">
         <div className="space-y-2">
           <div className="h-7 w-64 bg-slate-800/80 rounded-lg" />
           <div className="h-4 w-96 bg-slate-800/40 rounded-md" />
@@ -18,7 +18,7 @@ export default function DashboardLoading() {
         {[1, 2, 3, 4].map((i) => (
           <div
             key={i}
-            className="h-28 bg-[#111827]/70 border border-[#1F2937] rounded-2xl p-5 space-y-3"
+            className="h-28 bg-uec-surface/70 border border-uec-border rounded-2xl p-5 space-y-3"
           >
             <div className="flex items-center justify-between">
               <div className="h-4 w-24 bg-slate-800 rounded" />
@@ -31,7 +31,7 @@ export default function DashboardLoading() {
 
       {/* Main Content Skeleton */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <div className="lg:col-span-2 h-96 bg-[#111827]/60 border border-[#1F2937] rounded-2xl p-6 space-y-4">
+        <div className="lg:col-span-2 h-96 bg-uec-surface/60 border border-uec-border rounded-2xl p-6 space-y-4">
           <div className="h-5 w-40 bg-slate-800 rounded" />
           <div className="space-y-3 pt-2">
             {[1, 2, 3].map((j) => (
@@ -39,7 +39,7 @@ export default function DashboardLoading() {
             ))}
           </div>
         </div>
-        <div className="h-96 bg-[#111827]/60 border border-[#1F2937] rounded-2xl p-6 space-y-4">
+        <div className="h-96 bg-uec-surface/60 border border-uec-border rounded-2xl p-6 space-y-4">
           <div className="h-5 w-32 bg-slate-800 rounded" />
           <div className="space-y-3 pt-2">
             {[1, 2, 3].map((k) => (

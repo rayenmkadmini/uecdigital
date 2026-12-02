@@ -30,7 +30,7 @@ export function PageHeader({
   className,
 }: PageHeaderProps) {
   return (
-    <div className={cn("space-y-3 pb-4 border-b border-[#1F2937]/70", className)}>
+    <div className={cn("space-y-3 pb-4 border-b border-uec-border/70", className)}>
       {/* Breadcrumbs */}
       {breadcrumbs && breadcrumbs.length > 0 && (
         <nav
@@ -67,7 +67,7 @@ export function PageHeader({
         <div className="space-y-1">
           <div className="flex items-center flex-wrap gap-2.5">
             {icon && (
-              <div className="h-9 w-9 rounded-xl bg-[#111827] border border-[#1F2937] flex items-center justify-center text-uec-red shadow-md shadow-black/40 shrink-0">
+              <div className="h-9 w-9 rounded-xl bg-uec-surface border border-uec-border flex items-center justify-center text-uec-red shadow-md shadow-black/40 shrink-0">
                 {icon}
               </div>
             )}

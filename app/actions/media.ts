@@ -3,7 +3,7 @@
 import { z } from "zod";
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
-import { requireProfile, AuthorizationError } from "@/lib/auth/rbac";
+import { requireProfile, AuthorizationError, isExecutiveRole } from "@/lib/auth/rbac";
 import { type MediaCategory, toDbMediaCategory } from "@/lib/data/media";
 
 const UuidSchema = z.string().uuid("ID invalide");
@@ -133,7 +133,7 @@ export async function updateMediaFileAction(mediaId: string, rawInput: unknown):
       return { success: false, message: "Fichier média introuvable" };
     }
 
-    const isSuperAdmin = profile.role === "SUPER_ADMIN";
+    const isSuperAdmin = isExecutiveRole(profile.role);
     const isDeptCoord = profile.role === "COORDINATOR" && department?.id === media.department_id;
     const isUploader = media.uploaded_by === user.id;
 
@@ -206,7 +206,7 @@ export async function deleteMediaFileAction(mediaId: string): Promise<ActionResp
       return { success: false, message: "Fichier média introuvable" };
     }
 
-    const isSuperAdmin = profile.role === "SUPER_ADMIN";
+    const isSuperAdmin = isExecutiveRole(profile.role);
     const isDeptCoord = profile.role === "COORDINATOR" && department?.id === media.department_id;
     const isUploader = media.uploaded_by === user.id;
 

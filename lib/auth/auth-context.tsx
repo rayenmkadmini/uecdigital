@@ -17,6 +17,9 @@ export interface UserProfile {
   department_id?: string | null;
   department_name?: string | null;
   department_code?: string | null;
+  job_title?: string | null;
+  skills?: string[];
+  managed_department_ids?: string[];
 }
 
 interface AuthContextType {
@@ -39,55 +42,50 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const fetchProfile = useCallback(async (userId: string, userEmail: string): Promise<UserProfile | null> => {
     try {
-      const { data: dbProfile, error: profileErr } = await supabase
-        .from("profiles")
-        .select("id, full_name, role, avatar_url, phone, bio, is_active")
-        .eq("id", userId)
-        .maybeSingle();
+      const [{ data: dbProfile, error: profileErr }, { data: memberships }, { data: led }] = await Promise.all([
+        supabase
+          .from("profiles")
+          .select("id, full_name, role, avatar_url, phone, bio, is_active, job_title, skills")
+          .eq("id", userId)
+          .maybeSingle(),
+        supabase
+          .from("department_members")
+          .select("department_id, joined_at, departments(id, name, code, is_active)")
+          .eq("user_id", userId)
+          .order("joined_at", { ascending: true }),
+        supabase
+          .from("departments")
+          .select("id, name, code, is_active")
+          .eq("coordinator_id", userId)
+          .eq("is_active", true),
+      ]);
 
-      if (profileErr || !dbProfile) {
+      if (profileErr || !dbProfile || !dbProfile.is_active) {
         return null;
       }
 
-      const rawProfile = dbProfile as unknown as {
-        id: string;
-        full_name: string | null;
-        role: string;
-        avatar_url: string | null;
-        phone: string | null;
-        bio: string | null;
-        is_active: boolean;
-      };
-
-      if (!rawProfile.is_active) {
-        return null;
-      }
-
-      // Fetch department membership
-      const { data: deptMember } = await supabase
-        .from("department_members")
-        .select("department_id, departments(id, name, code)")
-        .eq("user_id", userId)
-        .eq("is_active", true)
-        .maybeSingle();
-
-      const rawDeptMember = deptMember as unknown as {
-        department_id: string;
-        departments: { id: string; name: string; code: string } | null;
-      } | null;
+      type DeptLite = { id: string; name: string; code: string; is_active: boolean };
+      const ledDepts = ((led as DeptLite[] | null) || []).filter((d) => d.is_active);
+      const memberDepts = ((memberships as unknown as { departments: DeptLite | null }[] | null) || [])
+        .map((m) => m.departments)
+        .filter((d): d is DeptLite => Boolean(d && d.is_active));
+      const primary = ledDepts[0] || memberDepts[0] || null;
 
       const loadedProfile: UserProfile = {
-        id: rawProfile.id,
+        id: dbProfile.id,
         email: userEmail,
-        full_name: rawProfile.full_name || userEmail.split("@")[0],
-        avatar_url: rawProfile.avatar_url,
-        role: rawProfile.role as UserRole,
-        phone: rawProfile.phone,
-        bio: rawProfile.bio || null,
-        is_active: rawProfile.is_active,
-        department_id: rawDeptMember?.department_id,
-        department_name: rawDeptMember?.departments?.name,
-        department_code: rawDeptMember?.departments?.code,
+        full_name: dbProfile.full_name || userEmail.split("@")[0],
+        avatar_url: dbProfile.avatar_url,
+        role: dbProfile.role as UserRole,
+        phone: dbProfile.phone,
+        bio: dbProfile.bio || null,
+        is_active: dbProfile.is_active,
+        job_title: dbProfile.job_title,
+        skills: dbProfile.skills || [],
+        department_id: primary?.id ?? null,
+        department_name: primary?.name ?? null,
+        department_code: primary?.code ?? null,
+        managed_department_ids: ledDepts.map((d) => d.id),
       };
 
       return loadedProfile;

@@ -2,14 +2,9 @@
 @tailwind components;
 @tailwind utilities;
 
-:root {
-  --background: #0B1020;
-  --foreground: #F8FAFC;
-}
-
 body {
-  color: var(--foreground);
-  background: var(--background);
+  color: rgb(var(--uec-text));
+  background: rgb(var(--uec-bg));
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   overflow-x: hidden;
   -webkit-font-smoothing: antialiased;
@@ -23,16 +18,16 @@ body {
 }
 
 ::-webkit-scrollbar-track {
-  background: #0B1020;
+  background: rgb(var(--uec-bg));
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #1F2937;
+  background: rgb(var(--uec-border));
   border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #374151;
+  background: rgb(var(--uec-border-light));
 }
 
 /* RTL Helpers & Arabic Typography */
@@ -52,4 +47,49 @@ body {
 *:focus-visible {
   outline: 2px solid #2563EB;
   outline-offset: 2px;
+}
+
+/* Smooth theme switch without animating every element on first paint */
+html.theme-transition,
+html.theme-transition *,
+html.theme-transition *::before,
+html.theme-transition *::after {
+  transition: background-color 200ms ease, border-color 200ms ease, color 120ms ease !important;
+}
+
+/* Light theme: soften the heavy dark-mode drop shadows */
+html.light .shadow-lg,
+html.light .shadow-xl,
+html.light .shadow-2xl {
+  --tw-shadow-color: rgb(15 23 42 / 0.08);
+  --tw-shadow: var(--tw-shadow-colored);
+}
+
+/* Recharts follows the active theme */
+.recharts-cartesian-grid line {
+  stroke: rgb(var(--uec-border));
+}
+.recharts-cartesian-axis-tick-value {
+  fill: rgb(var(--uec-muted));
+  font-size: 11px;
+}
+.recharts-default-tooltip {
+  background-color: rgb(var(--uec-surface)) !important;
+  border: 1px solid rgb(var(--uec-border)) !important;
+  border-radius: 10px;
+  color: rgb(var(--uec-text));
+}
+.recharts-legend-item-text {
+  color: rgb(var(--uec-muted)) !important;
+}
+
+/* Kanban drag affordance */
+.kanban-dragging {
+  cursor: grabbing !important;
+}
+
+@media print {
+  aside, header, footer, .no-print { display: none !important; }
+  main { padding: 0 !important; }
+  body { background: #fff; color: #000; }
 }

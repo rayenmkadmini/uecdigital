@@ -378,7 +378,7 @@ export function EquipmentView({ initialEquipment, userRole }: EquipmentViewProps
             variant="primary"
             size="sm"
             onClick={() => setIsAddOpen(true)}
-            className="bg-uec-red hover:bg-uec-red/90 text-white"
+            className="bg-uec-red hover:bg-uec-red/90 text-on-accent"
           >
             <Plus size={16} className="mr-1.5" />
             Ajouter un Équipement
@@ -446,7 +446,7 @@ export function EquipmentView({ initialEquipment, userRole }: EquipmentViewProps
                 placeholder="Rechercher par nom, code ou numéro de série..."
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                className="w-full bg-[#111827] text-xs text-white placeholder-slate-500 rounded-lg pl-9 pr-3 py-2 border border-[#1F2937] focus:border-uec-blue focus:outline-none rtl:pl-3 rtl:pr-9"
+                className="w-full bg-uec-surface text-xs text-white placeholder-slate-500 rounded-lg pl-9 pr-3 py-2 border border-uec-border focus:border-uec-blue focus:outline-none rtl:pl-3 rtl:pr-9"
               />
             </div>
 
@@ -454,7 +454,7 @@ export function EquipmentView({ initialEquipment, userRole }: EquipmentViewProps
             <select
               value={categoryFilter}
               onChange={(e) => setCategoryFilter(e.target.value)}
-              className="bg-[#111827] text-xs text-white rounded-lg px-3 py-2 border border-[#1F2937] focus:border-uec-blue focus:outline-none"
+              className="bg-uec-surface text-xs text-white rounded-lg px-3 py-2 border border-uec-border focus:border-uec-blue focus:outline-none"
             >
               <option value="ALL">Toutes catégories</option>
               <option value="PHOTO_VIDEO">Photo & Vidéo</option>
@@ -470,7 +470,7 @@ export function EquipmentView({ initialEquipment, userRole }: EquipmentViewProps
             <select
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value)}
-              className="bg-[#111827] text-xs text-white rounded-lg px-3 py-2 border border-[#1F2937] focus:border-uec-blue focus:outline-none"
+              className="bg-uec-surface text-xs text-white rounded-lg px-3 py-2 border border-uec-border focus:border-uec-blue focus:outline-none"
             >
               <option value="ALL">Tous les statuts</option>
               <option value="AVAILABLE">Disponible</option>
@@ -507,7 +507,7 @@ export function EquipmentView({ initialEquipment, userRole }: EquipmentViewProps
 
             return (
               <Card key={eq.id} className="flex flex-col justify-between hover:border-slate-700 transition-all">
-                <CardHeader className="pb-3 border-b border-[#1F2937]">
+                <CardHeader className="pb-3 border-b border-uec-border">
                   <div className="flex items-center justify-between gap-2 mb-2">
                     <div className="flex items-center gap-1.5">
                       <span className="font-mono text-[10px] font-bold text-uec-cyan bg-slate-900 border border-slate-700 px-2 py-0.5 rounded">
@@ -559,7 +559,7 @@ export function EquipmentView({ initialEquipment, userRole }: EquipmentViewProps
                       <p className="text-slate-400 text-[11px] line-clamp-2">{eq.description}</p>
                     )}
 
-                    <div className="space-y-1 text-[11px] text-slate-400 bg-[#0B1020]/60 p-2.5 rounded-lg border border-[#1F2937]">
+                    <div className="space-y-1 text-[11px] text-slate-400 bg-uec-bg/60 p-2.5 rounded-lg border border-uec-border">
                       <div className="flex items-center justify-between">
                         <span>État :</span>
                         <span className={`font-semibold ${condCfg.color}`}>{condCfg.label}</span>
@@ -605,12 +605,12 @@ export function EquipmentView({ initialEquipment, userRole }: EquipmentViewProps
                   </div>
 
                   {/* Actions */}
-                  <div className="pt-2 border-t border-[#1F2937] flex flex-col gap-2">
+                  <div className="pt-2 border-t border-uec-border flex flex-col gap-2">
                     {eq.status === "AVAILABLE" && !eq.current_loan && (
                       <Button
                         variant="primary"
                         size="sm"
-                        className="w-full bg-uec-red hover:bg-uec-red/90 text-white"
+                        className="w-full bg-uec-red hover:bg-uec-red/90 text-on-accent"
                         onClick={() => setLoanTarget(eq)}
                       >
                         <Clock size={13} className="mr-1.5" />
@@ -623,7 +623,7 @@ export function EquipmentView({ initialEquipment, userRole }: EquipmentViewProps
                         <Button
                           variant="primary"
                           size="sm"
-                          className="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white"
+                          className="flex-1 bg-emerald-600 hover:bg-emerald-700 text-on-accent"
                           disabled={isPending}
                           onClick={() => handleApproveLoan(eq.current_loan!.id, eq.id)}
                         >
@@ -633,7 +633,7 @@ export function EquipmentView({ initialEquipment, userRole }: EquipmentViewProps
                         <Button
                           variant="danger"
                           size="sm"
-                          className="flex-1 bg-rose-600 hover:bg-rose-700 text-white"
+                          className="flex-1 bg-rose-600 hover:bg-rose-700 text-on-accent"
                           disabled={isPending}
                           onClick={() =>
                             setRejectTarget({
@@ -671,7 +671,7 @@ export function EquipmentView({ initialEquipment, userRole }: EquipmentViewProps
       {/* Add Equipment Modal */}
       {isAddOpen && (
         <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4 animate-in fade-in duration-150">
-          <div className="bg-[#0e0e12] border border-white/10 rounded-2xl w-full max-w-lg shadow-2xl shadow-black/90 p-6 relative">
+          <div className="bg-uec-bg border border-white/10 rounded-2xl w-full max-w-lg shadow-2xl shadow-black/90 p-6 relative">
             <button
               onClick={() => setIsAddOpen(false)}
               className="absolute top-4 right-4 rtl:right-auto rtl:left-4 p-1 rounded-lg text-slate-400 hover:text-white hover:bg-white/5 transition-colors focus:outline-none focus:ring-2 focus:ring-uec-blue"
@@ -711,7 +711,7 @@ export function EquipmentView({ initialEquipment, userRole }: EquipmentViewProps
                     onChange={(e) =>
                       setNewEquip({ ...newEquip, category: e.target.value as EquipmentCategory })
                     }
-                    className="w-full bg-[#0B1020] text-xs text-white rounded-lg px-3 py-2 border border-[#1F2937] focus:border-uec-blue focus:outline-none"
+                    className="w-full bg-uec-bg text-xs text-white rounded-lg px-3 py-2 border border-uec-border focus:border-uec-blue focus:outline-none"
                   >
                     <option value="PHOTO_VIDEO">Photo & Vidéo</option>
                     <option value="AUDIO">Prise de Son & Micros</option>
@@ -758,7 +758,7 @@ export function EquipmentView({ initialEquipment, userRole }: EquipmentViewProps
                     onChange={(e) =>
                       setNewEquip({ ...newEquip, condition: e.target.value as EquipmentCondition })
                     }
-                    className="w-full bg-[#0B1020] text-xs text-white rounded-lg px-3 py-2 border border-[#1F2937] focus:border-uec-blue focus:outline-none"
+                    className="w-full bg-uec-bg text-xs text-white rounded-lg px-3 py-2 border border-uec-border focus:border-uec-blue focus:outline-none"
                   >
                     <option value="EXCELLENT">Excellent (comme neuf)</option>
                     <option value="GOOD">Bon état</option>
@@ -787,11 +787,11 @@ export function EquipmentView({ initialEquipment, userRole }: EquipmentViewProps
                   value={newEquip.description}
                   onChange={(e) => setNewEquip({ ...newEquip, description: e.target.value })}
                   placeholder="Fourni avec sacoche, 2 batteries, chargeur..."
-                  className="w-full bg-[#0B1020] text-xs text-white placeholder-slate-500 rounded-lg p-3 border border-[#1F2937] focus:border-uec-blue focus:outline-none resize-none leading-relaxed"
+                  className="w-full bg-uec-bg text-xs text-white placeholder-slate-500 rounded-lg p-3 border border-uec-border focus:border-uec-blue focus:outline-none resize-none leading-relaxed"
                 />
               </div>
 
-              <div className="flex justify-end gap-2 pt-2 border-t border-[#1F2937]">
+              <div className="flex justify-end gap-2 pt-2 border-t border-uec-border">
                 <Button
                   type="button"
                   variant="outline"
@@ -800,7 +800,7 @@ export function EquipmentView({ initialEquipment, userRole }: EquipmentViewProps
                 >
                   Annuler
                 </Button>
-                <Button type="submit" variant="primary" size="sm" disabled={isPending} className="bg-uec-red hover:bg-uec-red/90 text-white">
+                <Button type="submit" variant="primary" size="sm" disabled={isPending} className="bg-uec-red hover:bg-uec-red/90 text-on-accent">
                   {isPending ? "Enregistrement..." : "Ajouter au Stock"}
                 </Button>
               </div>
@@ -812,7 +812,7 @@ export function EquipmentView({ initialEquipment, userRole }: EquipmentViewProps
       {/* Loan Request Modal */}
       {loanTarget && (
         <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4 animate-in fade-in duration-150">
-          <div className="bg-[#0e0e12] border border-white/10 rounded-2xl w-full max-w-md shadow-2xl shadow-black/90 p-6 relative">
+          <div className="bg-uec-bg border border-white/10 rounded-2xl w-full max-w-md shadow-2xl shadow-black/90 p-6 relative">
             <button
               onClick={() => setLoanTarget(null)}
               className="absolute top-4 right-4 rtl:right-auto rtl:left-4 p-1 rounded-lg text-slate-400 hover:text-white hover:bg-white/5 transition-colors focus:outline-none focus:ring-2 focus:ring-uec-blue"
@@ -856,11 +856,11 @@ export function EquipmentView({ initialEquipment, userRole }: EquipmentViewProps
                   value={loanForm.notes}
                   onChange={(e) => setLoanForm({ ...loanForm, notes: e.target.value })}
                   placeholder="Ex: Couverture match derby & interview des supporters..."
-                  className="w-full bg-[#0B1020] text-xs text-white placeholder-slate-500 rounded-lg p-3 border border-[#1F2937] focus:border-uec-blue focus:outline-none resize-none leading-relaxed"
+                  className="w-full bg-uec-bg text-xs text-white placeholder-slate-500 rounded-lg p-3 border border-uec-border focus:border-uec-blue focus:outline-none resize-none leading-relaxed"
                 />
               </div>
 
-              <div className="flex justify-end gap-2 pt-2 border-t border-[#1F2937]">
+              <div className="flex justify-end gap-2 pt-2 border-t border-uec-border">
                 <Button
                   type="button"
                   variant="outline"
@@ -869,7 +869,7 @@ export function EquipmentView({ initialEquipment, userRole }: EquipmentViewProps
                 >
                   Annuler
                 </Button>
-                <Button type="submit" variant="primary" size="sm" disabled={isPending} className="bg-uec-red hover:bg-uec-red/90 text-white">
+                <Button type="submit" variant="primary" size="sm" disabled={isPending} className="bg-uec-red hover:bg-uec-red/90 text-on-accent">
                   {isPending ? "Transmission..." : "Envoyer la Demande"}
                 </Button>
               </div>
@@ -881,7 +881,7 @@ export function EquipmentView({ initialEquipment, userRole }: EquipmentViewProps
       {/* Return Equipment Modal */}
       {returnTarget && (
         <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4 animate-in fade-in duration-150">
-          <div className="bg-[#0e0e12] border border-white/10 rounded-2xl w-full max-w-md shadow-2xl shadow-black/90 p-6 relative">
+          <div className="bg-uec-bg border border-white/10 rounded-2xl w-full max-w-md shadow-2xl shadow-black/90 p-6 relative">
             <button
               onClick={() => setReturnTarget(null)}
               className="absolute top-4 right-4 rtl:right-auto rtl:left-4 p-1 rounded-lg text-slate-400 hover:text-white hover:bg-white/5 transition-colors focus:outline-none focus:ring-2 focus:ring-uec-blue"
@@ -914,7 +914,7 @@ export function EquipmentView({ initialEquipment, userRole }: EquipmentViewProps
                       condition_at_return: e.target.value as EquipmentCondition,
                     })
                   }
-                  className="w-full bg-[#0B1020] text-xs text-white rounded-lg px-3 py-2 border border-[#1F2937] focus:border-uec-blue focus:outline-none"
+                  className="w-full bg-uec-bg text-xs text-white rounded-lg px-3 py-2 border border-uec-border focus:border-uec-blue focus:outline-none"
                 >
                   <option value="EXCELLENT">Excellent (comme neuf)</option>
                   <option value="GOOD">Bon état</option>
@@ -932,11 +932,11 @@ export function EquipmentView({ initialEquipment, userRole }: EquipmentViewProps
                   value={returnForm.notes}
                   onChange={(e) => setReturnForm({ ...returnForm, notes: e.target.value })}
                   placeholder="Vérification optique effectuée, batterie rechargée..."
-                  className="w-full bg-[#0B1020] text-xs text-white placeholder-slate-500 rounded-lg p-3 border border-[#1F2937] focus:border-uec-blue focus:outline-none resize-none leading-relaxed"
+                  className="w-full bg-uec-bg text-xs text-white placeholder-slate-500 rounded-lg p-3 border border-uec-border focus:border-uec-blue focus:outline-none resize-none leading-relaxed"
                 />
               </div>
 
-              <div className="flex justify-end gap-2 pt-2 border-t border-[#1F2937]">
+              <div className="flex justify-end gap-2 pt-2 border-t border-uec-border">
                 <Button
                   type="button"
                   variant="outline"
@@ -945,7 +945,7 @@ export function EquipmentView({ initialEquipment, userRole }: EquipmentViewProps
                 >
                   Annuler
                 </Button>
-                <Button type="submit" variant="primary" size="sm" disabled={isPending} className="bg-emerald-600 hover:bg-emerald-700 text-white">
+                <Button type="submit" variant="primary" size="sm" disabled={isPending} className="bg-emerald-600 hover:bg-emerald-700 text-on-accent">
                   {isPending ? "Validation..." : "Valider le Retour au Stock"}
                 </Button>
               </div>
@@ -957,7 +957,7 @@ export function EquipmentView({ initialEquipment, userRole }: EquipmentViewProps
       {/* Reject Loan Modal */}
       {rejectTarget && (
         <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4 animate-in fade-in duration-150">
-          <div className="bg-[#0e0e12] border border-white/10 rounded-2xl w-full max-w-md shadow-2xl shadow-black/90 p-6 relative">
+          <div className="bg-uec-bg border border-white/10 rounded-2xl w-full max-w-md shadow-2xl shadow-black/90 p-6 relative">
             <button
               onClick={() => {
                 setRejectTarget(null);
@@ -987,11 +987,11 @@ export function EquipmentView({ initialEquipment, userRole }: EquipmentViewProps
                   value={rejectionReason}
                   onChange={(e) => setRejectionReason(e.target.value)}
                   placeholder="Ex: Matériel réservé pour la couverture d'un événement officiel du Club..."
-                  className="w-full bg-[#0B1020] text-xs text-white placeholder-slate-500 rounded-lg p-3 border border-[#1F2937] focus:border-rose-500 focus:outline-none resize-none leading-relaxed"
+                  className="w-full bg-uec-bg text-xs text-white placeholder-slate-500 rounded-lg p-3 border border-uec-border focus:border-rose-500 focus:outline-none resize-none leading-relaxed"
                 />
               </div>
 
-              <div className="flex justify-end gap-2 pt-2 border-t border-[#1F2937]">
+              <div className="flex justify-end gap-2 pt-2 border-t border-uec-border">
                 <Button
                   type="button"
                   variant="outline"
@@ -1008,7 +1008,7 @@ export function EquipmentView({ initialEquipment, userRole }: EquipmentViewProps
                   variant="danger"
                   size="sm"
                   disabled={isPending}
-                  className="bg-rose-600 hover:bg-rose-700 text-white"
+                  className="bg-rose-600 hover:bg-rose-700 text-on-accent"
                 >
                   {isPending ? "Refus en cours..." : "Confirmer le Refus"}
                 </Button>

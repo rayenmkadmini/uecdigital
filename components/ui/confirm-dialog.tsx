@@ -70,7 +70,7 @@ export function ConfirmDialog({
       className="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4 animate-in fade-in duration-150"
     >
       <div
-        className={`bg-[#0e0e12] border ${style.border} rounded-2xl w-full max-w-md shadow-2xl shadow-black/90 p-6 relative overflow-hidden`}
+        className={`bg-uec-bg border ${style.border} rounded-2xl w-full max-w-md shadow-2xl shadow-black/90 p-6 relative overflow-hidden`}
       >
         <button
           onClick={onClose}
@@ -100,7 +100,7 @@ export function ConfirmDialog({
           </div>
         </div>
 
-        <div className="flex items-center justify-end gap-2.5 pt-5 mt-4 border-t border-[#1F2937]">
+        <div className="flex items-center justify-end gap-2.5 pt-5 mt-4 border-t border-uec-border">
           <Button
             type="button"
             variant="outline"
