@@ -4,8 +4,6 @@ import type { MetadataRoute } from "next";
  * Web App Manifest: lets Chrome / Edge / Android / iOS install Digital Manager
  * as an app that opens in its own full-screen window (no browser bar).
  */
-const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "https://uecdigital.vercel.app").replace(/\/$/, "");
-
 export default function manifest(): MetadataRoute.Manifest {
   return {
     id: "/",
@@ -24,7 +22,9 @@ export default function manifest(): MetadataRoute.Manifest {
     theme_color: "#CC0F18",
     categories: ["productivity", "business"],
     // Lets the site detect that the app is already installed (navigator.getInstalledRelatedApps)
-    related_applications: [{ platform: "webapp", url: `${SITE_URL}/manifest.webmanifest` }],
+    // Relative URL → resolved against the manifest, so it matches any domain the app is served on
+    // (digital.ueclubistes.tn, uecdigital.vercel.app…)
+    related_applications: [{ platform: "webapp", url: "/manifest.webmanifest" }],
     prefer_related_applications: false,
     icons: [
       { src: "/brand/icon-192.png", sizes: "192x192", type: "image/png", purpose: "any" },

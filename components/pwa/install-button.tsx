@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Image from "next/image";
 import {
   Download,
@@ -13,6 +13,7 @@ import {
   Menu as MenuIcon,
   Loader2,
   Globe,
+  Zap,
 } from "lucide-react";
 import { Modal } from "@/components/ui/modal";
 import { Button } from "@/components/ui/button";
@@ -84,27 +85,47 @@ function guideSteps(platform: InstallPlatform, browser: InstallBrowser): { title
 export function InstallAppButton({ variant = "header", className, onDone }: { variant?: Variant; className?: string; onDone?: () => void }) {
   const { canPrompt, isInstalled, platform, browser, promptInstall, diagnostics } = usePwa();
   const { t } = useTranslation();
-  const [guide, setGuide] = useState(false);
+  /** auto: waiting for the browser's permission, then one-tap native install · manual: steps */
+  const [mode, setMode] = useState<null | "auto" | "manual">(null);
   const [busy, setBusy] = useState(false);
+  const [waited, setWaited] = useState(0);
+
+  const chromium = browser === "chrome" || browser === "edge" || browser === "brave" || browser === "samsung";
+
+  // While waiting for Chrome's permission, count seconds; give the manual route after 45 s.
+  useEffect(() => {
+    if (mode !== "auto" || canPrompt) return;
+    setWaited(0);
+    const id = window.setInterval(() => setWaited((w) => w + 1), 1000);
+    return () => window.clearInterval(id);
+  }, [mode, canPrompt]);
+  useEffect(() => {
+    if (mode === "auto" && !canPrompt && waited >= 45) setMode("manual");
+  }, [mode, canPrompt, waited]);
 
   if (isInstalled) return null;
 
-  const onClick = async () => {
-    if (platform === "ios" || busy) {
-      setGuide(true);
-      return;
-    }
+  const install = async () => {
     setBusy(true);
     try {
       const result = await promptInstall(() => {
         setBusy(false);
-        setGuide(true);
+        setMode(chromium && platform !== "ios" ? "auto" : "manual");
       });
-      if (result === "unavailable") setGuide(true);
-      else onDone?.();
+      if (result === "unavailable") setMode(chromium && platform !== "ios" ? "auto" : "manual");
+      else {
+        setMode(null);
+        onDone?.();
+      }
     } finally {
       setBusy(false);
     }
+  };
+
+  const onClick = () => {
+    if (platform === "ios" || browser === "firefox") return setMode("manual");
+    if (busy) return setMode(chromium ? "auto" : "manual");
+    void install();
   };
 
   const ready = canPrompt && platform !== "ios";
@@ -155,43 +176,81 @@ export function InstallAppButton({ variant = "header", className, onDone }: { va
     );
 
   const g = guideSteps(platform, browser);
+  const header = (
+    <div className="flex items-center gap-3 rounded-2xl bg-gradient-to-br from-uec-red to-uec-redHover p-3.5 text-on-accent">
+      <div className="relative h-12 w-12 shrink-0">
+        <Image src="/brand/uec-logo.webp" alt="" fill sizes="48px" className="object-contain" />
+      </div>
+      <p className="text-xs leading-relaxed">{t("pwa.installText")}</p>
+    </div>
+  );
 
   return (
     <>
       {button}
-      <Modal isOpen={guide} onClose={() => setGuide(false)} maxWidth="sm" title={t("pwa.installTitle")}>
-        <div className="space-y-5">
-          <div className="flex items-center gap-3 rounded-2xl bg-gradient-to-br from-uec-red to-uec-redHover p-3.5 text-on-accent">
-            <div className="relative h-12 w-12 shrink-0">
-              <Image src="/brand/uec-logo.webp" alt="" fill sizes="48px" className="object-contain" />
+      <Modal isOpen={mode !== null} onClose={() => setMode(null)} maxWidth="sm" title={t("pwa.installTitle")}>
+        {mode === "auto" ? (
+          <div className="space-y-5">
+            {header}
+            {canPrompt ? (
+              <div className="space-y-3 text-center animate-fade-up">
+                <p className="text-sm font-semibold text-white">C&apos;est prêt : installation en un geste.</p>
+                <Button className="w-full h-12 text-[15px]" onClick={() => void install()} isLoading={busy}>
+                  <Zap size={17} /> Installer maintenant
+                </Button>
+                <p className="text-[11px] text-slate-500">
+                  {platform === "android" ? "Android ouvre sa fenêtre d'installation : touchez « Installer »." : "Le navigateur ouvre sa fenêtre d'installation."}
+                </p>
+              </div>
+            ) : (
+              <div className="space-y-4 text-center">
+                <div className="mx-auto h-14 w-14 rounded-full border-4 border-uec-red/20 border-t-uec-red animate-spin" aria-hidden />
+                <div className="space-y-1">
+                  <p className="text-sm font-semibold text-white">Préparation de l&apos;installation…</p>
+                  <p className="text-xs text-slate-400 leading-relaxed">
+                    {browser === "samsung" ? "Samsung Internet" : browser === "edge" ? "Edge" : browser === "brave" ? "Brave" : "Chrome"} autorise
+                    l&apos;installation automatique après quelques secondes sur le site. Gardez cette fenêtre ouverte : le bouton
+                    « Installer maintenant » apparaît tout seul.
+                  </p>
+                </div>
+                <div className="h-1.5 rounded-full bg-uec-elevated overflow-hidden">
+                  <div className="h-full bg-uec-red transition-all duration-1000" style={{ width: `${Math.min(100, (waited / 35) * 100)}%` }} />
+                </div>
+                <button type="button" onClick={() => setMode("manual")} className="text-xs text-uec-red font-semibold hover:underline">
+                  Installer manuellement
+                </button>
+              </div>
+            )}
+            <p className="text-[10px] text-slate-500 text-center leading-relaxed select-all">{diagnostics()}</p>
+          </div>
+        ) : mode === "manual" ? (
+          <div className="space-y-5">
+            {header}
+            <div>
+              <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-uec-red mb-3">{g.title}</p>
+              <ol className="space-y-3">
+                {g.steps.map((s, i) => (
+                  <li key={i} className="flex items-start gap-3">
+                    <span className="h-7 w-7 shrink-0 rounded-full bg-uec-red text-on-accent flex items-center justify-center text-xs font-bold">{i + 1}</span>
+                    <span className="flex items-start gap-2 text-sm text-slate-300 pt-1 leading-snug">
+                      <span className="text-uec-red mt-0.5 shrink-0">{s.icon}</span>
+                      <span>{s.text}</span>
+                    </span>
+                  </li>
+                ))}
+              </ol>
             </div>
-            <p className="text-xs leading-relaxed">{t("pwa.installText")}</p>
+            {chromium && platform !== "ios" && (
+              <button type="button" onClick={() => setMode("auto")} className="w-full text-xs text-uec-red font-semibold hover:underline">
+                Réessayer l&apos;installation automatique
+              </button>
+            )}
+            <Button className="w-full" onClick={() => setMode(null)}>
+              Compris
+            </Button>
+            <p className="text-[10px] text-slate-500 text-center leading-relaxed select-all">{diagnostics()}</p>
           </div>
-          <div>
-            <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-uec-red mb-3">{g.title}</p>
-            <ol className="space-y-3">
-              {g.steps.map((s, i) => (
-                <li key={i} className="flex items-start gap-3">
-                  <span className="h-7 w-7 shrink-0 rounded-full bg-uec-red text-on-accent flex items-center justify-center text-xs font-bold">{i + 1}</span>
-                  <span className="flex items-start gap-2 text-sm text-slate-300 pt-1 leading-snug">
-                    <span className="text-uec-red mt-0.5 shrink-0">{s.icon}</span>
-                    <span>{s.text}</span>
-                  </span>
-                </li>
-              ))}
-            </ol>
-          </div>
-          {platform !== "ios" && browser !== "firefox" && (
-            <p className="text-[11px] text-slate-500 leading-relaxed">
-              Chrome propose aussi l&apos;installation en un clic après quelques instants d&apos;utilisation du site : le point vert sur le bouton
-              indique qu&apos;elle est prête.
-            </p>
-          )}
-          <Button className="w-full" onClick={() => setGuide(false)}>
-            Compris
-          </Button>
-          <p className="text-[10px] text-slate-500 text-center leading-relaxed select-all">{guide ? diagnostics() : ""}</p>
-        </div>
+        ) : null}
       </Modal>
     </>
   );

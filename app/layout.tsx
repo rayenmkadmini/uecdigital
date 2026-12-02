@@ -8,6 +8,7 @@ import { ToastProvider } from "@/components/ui/toast";
 import { ThemeProvider, themeInitScript, type ThemePreference } from "@/lib/theme/theme-context";
 import { PwaProvider, installPromptCaptureScript } from "@/components/pwa/pwa-provider";
 import { ConnectivityBanner } from "@/components/pwa/connectivity-banner";
+import { InstallBanner } from "@/components/pwa/install-banner";
 import { NavProgress } from "@/components/shell/nav-progress";
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://uecdigital.vercel.app";
@@ -78,6 +79,7 @@ export default async function RootLayout({
                   </Suspense>
                   <ConnectivityBanner />
                   {children}
+                  <InstallBanner />
                 </ToastProvider>
               </AuthProvider>
             </PwaProvider>
