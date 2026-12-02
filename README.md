@@ -54,8 +54,7 @@ Variables : voir [`.env.example`](.env.example). Seules `NEXT_PUBLIC_SUPABASE_UR
 ### Base de données
 
 Les migrations se trouvent dans `supabase/migrations/`. La migration de la plateforme
-(`20261202090000_digital_manager_platform.sql`, livrée séparément avec le backend — PR #2) est **idempotente**
-et s'applique après les migrations existantes. Tant qu'elle n'est pas appliquée, l'application affiche une page de maintenance.
+(`20261202090000_digital_manager_platform.sql`) est **idempotente** et s'applique après les migrations existantes.
 
 ```bash
 # Projet Supabase de staging / nouveau projet
@@ -108,9 +107,14 @@ annonces, des dossiers et un historique d'activité sur plusieurs semaines.
 npm run typecheck   # TypeScript strict
 npm run lint        # ESLint
 npm run build       # build de production
+
+# Base locale PostgreSQL 16 (stub Supabase : rôles, auth.uid(), storage)
+npm run db:reset    # crée uec_dev : stub + migrations + seed
+npm run db:test     # reconstruit uec_test et exécute scripts/db/test-digital-manager.sql
+npm run db:types    # régénère types/database.ts depuis uec_dev
 ```
 
-La suite SQL (livrée avec le backend, PR #2 : `npm run db:reset`, `db:test`, `db:types`) vérifie, en se connectant avec chaque rôle (`SET ROLE authenticated` + JWT simulé) :
+La suite SQL vérifie, en se connectant avec chaque rôle (`SET ROLE authenticated` + JWT simulé) :
 isolation des départements, workflow de validation à deux niveaux, immutabilité des champs sensibles,
 anti-escalade de rôles, notifications et journal générés par triggers, calcul des points et des scores,
 suggestions d'assignation, conflits de réunions, documents / partages / liens sécurisés.
