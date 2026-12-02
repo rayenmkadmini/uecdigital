@@ -26,13 +26,24 @@ const envSchema = z
     }
   );
 
-export function getPublicEnv() {
-  const result = envSchema.safeParse({
+function readPublicEnv() {
+  // NEXT_PUBLIC_* values are inlined at build time: they must be set in Vercel
+  // BEFORE the deployment is built (a redeploy is needed after adding them).
+  return envSchema.safeParse({
     NEXT_PUBLIC_SUPABASE_URL: process.env.NEXT_PUBLIC_SUPABASE_URL,
     NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY,
     NEXT_PUBLIC_SUPABASE_ANON_KEY: process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY,
     NEXT_PUBLIC_SITE_URL: process.env.NEXT_PUBLIC_SITE_URL,
   });
+}
+
+/** True when the Supabase URL and public key are configured (never throws). */
+export function hasPublicEnv(): boolean {
+  return readPublicEnv().success;
+}
+
+export function getPublicEnv() {
+  const result = readPublicEnv();
 
   if (!result.success) {
     const errorDetails = result.error.errors

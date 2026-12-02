@@ -42,10 +42,14 @@ function LoginForm() {
       });
 
       if (error) {
+        const unreachable =
+          error.name === "AuthRetryableFetchError" || (typeof error.status === "number" && (error.status === 0 || error.status >= 500));
         setErrorMessage(
           error.message === "Invalid login credentials"
             ? "Identifiants invalides. Vérifiez votre adresse email et votre mot de passe."
-            : error.message
+            : unreachable
+              ? "Le serveur d'authentification ne répond pas (projet Supabase en pause ou indisponible). Réessayez plus tard."
+              : error.message
         );
         setIsLoading(false);
         return;
