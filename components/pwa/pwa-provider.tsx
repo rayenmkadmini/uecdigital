@@ -15,8 +15,14 @@ declare global {
 
 export type InstallPlatform = "ios" | "android" | "desktop";
 
+type InstallCapableNavigator = Navigator & {
+  /** Web Install API (Chromium): installs the current site in one call, from a user gesture. */
+  install?: (...args: unknown[]) => Promise<unknown>;
+  getInstalledRelatedApps?: () => Promise<{ platform: string; url?: string; id?: string }[]>;
+};
+
 interface PwaContextValue {
-  /** The browser offers a native install dialog (Chrome, Edge, Samsung, Android). */
+  /** The browser can install right now from a click (deferred prompt or Web Install API). */
   canPrompt: boolean;
   /** Running as the installed app (standalone window). */
   isInstalled: boolean;
@@ -66,9 +72,17 @@ export function PwaProvider({ children }: { children: React.ReactNode }) {
     setPlatform(detectPlatform());
     setIsInstalled(detectInstalled());
     setOnline(navigator.onLine);
-    setCanPrompt(Boolean(window.__uecInstallPrompt));
+    const nav = navigator as InstallCapableNavigator;
+    const directApi = typeof nav.install === "function";
+    setCanPrompt(Boolean(window.__uecInstallPrompt) || directApi);
+    // Already installed but opened in a normal browser tab (Chrome desktop / Android)
+    nav.getInstalledRelatedApps?.()
+      .then((apps) => {
+        if (apps.some((a) => a.platform === "webapp")) setIsInstalled(true);
+      })
+      .catch(() => {});
 
-    const onInstallable = () => setCanPrompt(Boolean(window.__uecInstallPrompt));
+    const onInstallable = () => setCanPrompt(Boolean(window.__uecInstallPrompt) || directApi);
     const onInstalled = () => {
       window.__uecInstallPrompt = null;
       setCanPrompt(false);
@@ -124,15 +138,33 @@ export function PwaProvider({ children }: { children: React.ReactNode }) {
     return () => navigator.serviceWorker.removeEventListener("controllerchange", onController);
   }, []);
 
-  const promptInstall = useCallback(async () => {
+  /**
+   * Installs directly, in this order:
+   * 1. the browser's deferred install prompt (Chrome / Edge / Samsung / Android);
+   * 2. the Web Install API `navigator.install()` (recent Chromium), which works even
+   *    before Chrome's engagement heuristic has fired `beforeinstallprompt`.
+   * Must be called synchronously from a click (user activation).
+   */
+  const promptInstall = useCallback(async (): Promise<"accepted" | "dismissed" | "unavailable"> => {
     const evt = window.__uecInstallPrompt;
-    if (!evt) return "unavailable" as const;
-    await evt.prompt();
-    const choice = await evt.userChoice;
-    window.__uecInstallPrompt = null;
-    setCanPrompt(false);
-    if (choice.outcome === "accepted") setIsInstalled(true);
-    return choice.outcome;
+    if (evt) {
+      await evt.prompt();
+      const choice = await evt.userChoice;
+      window.__uecInstallPrompt = null;
+      if (choice.outcome === "accepted") setIsInstalled(true);
+      return choice.outcome;
+    }
+    const nav = navigator as InstallCapableNavigator;
+    if (typeof nav.install === "function") {
+      try {
+        await nav.install();
+        setIsInstalled(true);
+        return "accepted";
+      } catch (err) {
+        return (err as DOMException)?.name === "AbortError" ? "dismissed" : "unavailable";
+      }
+    }
+    return "unavailable";
   }, []);
 
   const applyUpdate = useCallback(() => {

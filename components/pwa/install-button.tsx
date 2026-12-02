@@ -18,19 +18,23 @@ type Variant = "header" | "card" | "login" | "menu";
  * Hidden when already running as the installed app.
  */
 export function InstallAppButton({ variant = "header", className, onDone }: { variant?: Variant; className?: string; onDone?: () => void }) {
-  const { canPrompt, isInstalled, platform, promptInstall } = usePwa();
+  const { isInstalled, platform, promptInstall } = usePwa();
   const { t } = useTranslation();
   const [guide, setGuide] = useState(false);
 
   if (isInstalled) return null;
 
+  // Direct install whenever the browser allows it (one tap → native install dialog).
+  // iPhone / iPad: Apple offers no install API, so the 3-step guide is the only way.
   const onClick = async () => {
-    if (canPrompt) {
-      await promptInstall();
-      onDone?.();
-    } else {
-      setGuide(true);
+    if (platform !== "ios") {
+      const result = await promptInstall();
+      if (result !== "unavailable") {
+        onDone?.();
+        return;
+      }
     }
+    setGuide(true);
   };
 
   const button =
