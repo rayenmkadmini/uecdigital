@@ -1,20 +1,18 @@
-import { requireSuperAdmin } from "@/lib/auth/rbac";
-import { getSuperAdminDashboardData } from "@/lib/data/dashboard";
-import { ApprovalsView } from "@/components/dashboard/approvals-view";
+import { requireRole, isExecutiveRole } from "@/lib/auth/rbac";
+import { getValidationQueue } from "@/lib/data/tasks";
+import { ValidationQueue } from "@/components/tasks/validation-queue";
 
 export const dynamic = "force-dynamic";
 
 export default async function ApprovalsPage() {
-  // STRICT SERVER-SIDE RBAC GUARD:
-  // Only authenticated users with role === 'SUPER_ADMIN' in the trusted profiles table
-  // are allowed to access this route. Any other role is redirected to /dashboard?error=super_admin_required.
-  const authContext = await requireSuperAdmin();
-  const data = await getSuperAdminDashboardData();
-
+  // Leadership only: heads see their department queue, executives everything (RLS-scoped).
+  const ctx = await requireRole(["SUPER_ADMIN", "MANAGER", "COORDINATOR"]);
+  const items = await getValidationQueue();
   return (
-    <ApprovalsView
-      userEmail={authContext.user.email || ""}
-      initialApprovals={data.pendingApprovals}
+    <ValidationQueue
+      items={items}
+      isExecutive={isExecutiveRole(ctx.profile.role)}
+      managedDepartmentIds={ctx.managedDepartmentIds}
     />
   );
 }

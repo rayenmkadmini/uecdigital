@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import React, { useState } from "react";
 import { Card, CardHeader, CardTitle, CardContent, CardDescription } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -53,13 +54,13 @@ export function DepartmentsView({ departments, members = [], userRole }: Departm
         </div>
 
         <div className="flex items-center gap-3">
-          <div className="flex items-center bg-[#111827] border border-[#1F2937] p-1 rounded-lg">
+          <div className="flex items-center bg-uec-surface border border-uec-border p-1 rounded-lg">
             {(["ALL", "ACTIVE", "INACTIVE"] as const).map((mode) => (
               <button
                 key={mode}
                 onClick={() => setFilterActive(mode)}
                 className={`px-3 py-1 text-xs font-semibold rounded-md transition-colors ${
-                  filterActive === mode ? "bg-uec-red text-white" : "text-slate-400 hover:text-white"
+                  filterActive === mode ? "bg-uec-red text-on-accent" : "text-slate-400 hover:text-white"
                 }`}
               >
                 {mode === "ALL" ? "Tous" : mode === "ACTIVE" ? "Actifs" : "Inactifs"}
@@ -72,7 +73,7 @@ export function DepartmentsView({ departments, members = [], userRole }: Departm
               onClick={handleOpenCreate}
               variant="primary"
               size="sm"
-              className="flex items-center gap-1.5 bg-uec-red hover:bg-uec-red/90 text-white"
+              className="flex items-center gap-1.5 bg-uec-red hover:bg-uec-red/90 text-on-accent"
             >
               <Plus size={14} />
               <span>Nouveau Pôle</span>
@@ -121,14 +122,18 @@ export function DepartmentsView({ departments, members = [], userRole }: Departm
                     )}
                   </div>
                 </div>
-                <CardTitle className="text-base text-white mt-2">{dept.name}</CardTitle>
+                <CardTitle className="text-base text-white mt-2">
+                  <Link href={`/dashboard/departments/${dept.id}`} className="hover:text-uec-red transition-colors">
+                    {dept.name}
+                  </Link>
+                </CardTitle>
                 <CardDescription className="text-slate-400 line-clamp-2 mt-1">
                   {dept.description || "Pôle de production et de gouvernance digitale."}
                 </CardDescription>
               </CardHeader>
 
               <CardContent className="pt-2">
-                <div className="grid grid-cols-3 gap-2 p-3 rounded-lg bg-[#172033] border border-[#27354F] text-xs">
+                <div className="grid grid-cols-3 gap-2 p-3 rounded-lg bg-uec-elevated border border-uec-borderLight text-xs">
                   <div className="flex flex-col items-center text-center">
                     <div className="flex items-center gap-1 text-slate-400 text-[10px]">
                       <Users size={12} className="text-uec-blue" />
@@ -137,7 +142,7 @@ export function DepartmentsView({ departments, members = [], userRole }: Departm
                     <span className="font-bold text-white text-sm mt-0.5">{dept.member_count}</span>
                   </div>
 
-                  <div className="flex flex-col items-center text-center border-x border-[#27354F]/60">
+                  <div className="flex flex-col items-center text-center border-x border-uec-borderLight/60">
                     <div className="flex items-center gap-1 text-slate-400 text-[10px]">
                       <FolderKanban size={12} className="text-uec-red" />
                       <span>Projets</span>
@@ -161,9 +166,12 @@ export function DepartmentsView({ departments, members = [], userRole }: Departm
                     />
                     <span>{dept.is_active ? "Opérationnel" : "En pause"}</span>
                   </span>
-                  <span className="text-[10px] text-slate-400">
-                    Depuis le {new Date(dept.created_at).toLocaleDateString("fr-FR")}
-                  </span>
+                  <Link
+                    href={`/dashboard/departments/${dept.id}`}
+                    className="text-[11px] font-semibold text-uec-cyan hover:underline"
+                  >
+                    Ouvrir l&apos;espace →
+                  </Link>
                 </div>
               </CardContent>
             </Card>

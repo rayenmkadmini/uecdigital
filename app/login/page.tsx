@@ -13,14 +13,20 @@ import { Mail, Lock, Eye, EyeOff, ShieldAlert, ArrowRight, ExternalLink } from "
 function LoginForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const redirectPath = searchParams.get("redirect") || "/dashboard";
+  // Only same-site paths are accepted (prevents open redirects via ?redirect=https://…)
+  const requested = searchParams.get("redirect");
+  const redirectPath = requested && requested.startsWith("/") && !requested.startsWith("//") && !requested.startsWith("/\\") ? requested : "/dashboard";
+  const initialError =
+    searchParams.get("error") === "account_inactive"
+      ? "Votre compte est désactivé ou n'a pas encore de profil. Contactez un administrateur de la plateforme."
+      : null;
   const { t } = useTranslation();
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
-  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [errorMessage, setErrorMessage] = useState<string | null>(initialError);
 
   const supabase = createClient();
 
@@ -54,7 +60,7 @@ function LoginForm() {
   };
 
   return (
-    <div className="bg-[#111827] border border-[#1F2937] rounded-2xl p-6 sm:p-8 shadow-2xl shadow-black/80 space-y-6">
+    <div className="bg-uec-surface border border-uec-border rounded-2xl p-6 sm:p-8 shadow-2xl shadow-black/80 space-y-6">
       {errorMessage && (
         <div className="p-3 rounded-lg bg-red-950/60 border border-red-800 text-xs text-red-300 flex items-start gap-2.5">
           <ShieldAlert size={16} className="shrink-0 text-red-400 mt-0.5" />
@@ -120,7 +126,7 @@ function LoginForm() {
       </form>
 
       {/* Isolated Static UI Preview Link (Sandboxed, No Auth Bypass) */}
-      <div className="pt-4 border-t border-[#1F2937] text-center">
+      <div className="pt-4 border-t border-uec-border text-center">
         <Link
           href="/preview"
           className="inline-flex items-center gap-1.5 text-xs text-slate-400 hover:text-uec-cyan transition-colors"
@@ -140,7 +146,7 @@ export default function LoginPage() {
   const { t, locale, setLocale } = useTranslation();
 
   return (
-    <div className="min-h-screen bg-[#0B1020] flex flex-col justify-center items-center p-4 relative overflow-hidden">
+    <div className="min-h-screen bg-uec-bg flex flex-col justify-center items-center p-4 relative overflow-hidden">
       {/* Background Glows */}
       <div className="absolute top-1/4 left-1/2 -translate-x-1/2 w-[600px] h-[350px] bg-uec-red/10 rounded-full blur-[140px] pointer-events-none" />
       <div className="absolute bottom-10 left-10 w-96 h-96 bg-uec-blue/10 rounded-full blur-[140px] pointer-events-none" />
@@ -153,7 +159,7 @@ export default function LoginPage() {
             onClick={() => setLocale(lang)}
             className={`text-xs px-2.5 py-1 rounded-md font-semibold transition-all ${
               locale === lang
-                ? "bg-uec-red text-white"
+                ? "bg-uec-red text-on-accent"
                 : "text-slate-400 hover:text-white bg-slate-900/60 border border-slate-800"
             }`}
           >
@@ -165,7 +171,7 @@ export default function LoginPage() {
       <div className="w-full max-w-md z-10 space-y-6">
         {/* Brand Banner */}
         <div className="text-center space-y-3">
-          <div className="relative h-16 w-16 mx-auto rounded-2xl p-2 bg-[#111827] border border-[#27354F] shadow-2xl shadow-uec-red/20">
+          <div className="relative h-16 w-16 mx-auto rounded-2xl p-2 bg-uec-surface border border-uec-borderLight shadow-2xl shadow-uec-red/20">
             <Image
               src="/assets/uec-shield.webp"
               alt="UEC Shield"
@@ -190,7 +196,7 @@ export default function LoginPage() {
         {/* Login Card with Suspense */}
         <Suspense
           fallback={
-            <div className="bg-[#111827] border border-[#1F2937] rounded-2xl p-8 text-center text-slate-400 text-xs">
+            <div className="bg-uec-surface border border-uec-border rounded-2xl p-8 text-center text-slate-400 text-xs">
               Chargement de la connexion...
             </div>
           }

@@ -1,39 +1,23 @@
-import { requireProfile } from "@/lib/auth/rbac";
-import {
-  getSuperAdminDashboardData,
-  getCoordinatorDashboardData,
-  getMemberDashboardData,
-} from "@/lib/data/dashboard";
-import { SuperAdminDashboard } from "@/components/dashboard/super-admin-dashboard";
-import { CoordinatorDashboard } from "@/components/dashboard/coordinator-dashboard";
-import { MemberDashboard } from "@/components/dashboard/member-dashboard";
+import { requireProfile, isExecutiveRole } from "@/lib/auth/rbac";
+import { getDashboardData } from "@/lib/data/dashboard";
+import { DashboardOverview } from "@/components/dashboard/overview";
+import { roleMeta } from "@/lib/labels";
 
 export const dynamic = "force-dynamic";
 
 export default async function DashboardPage() {
-  const { profile, department } = await requireProfile();
+  const ctx = await requireProfile();
+  const data = await getDashboardData(ctx);
+  const leader = isExecutiveRole(ctx.profile.role) || ctx.managedDepartmentIds.length > 0;
 
-  if (profile.role === "SUPER_ADMIN") {
-    const data = await getSuperAdminDashboardData();
-    return <SuperAdminDashboard data={data} />;
-  }
-
-  if (profile.role === "COORDINATOR") {
-    const data = await getCoordinatorDashboardData(
-      department?.id || "",
-      department?.name || "Pôle Digital Spécialisé",
-      department?.code || "UEC"
-    );
-    return <CoordinatorDashboard data={data} />;
-  }
-
-  // Default: MEMBER role
-  const data = await getMemberDashboardData(profile.id);
   return (
-    <MemberDashboard
+    <DashboardOverview
       data={data}
-      userName={profile.full_name || "Membre UEC"}
-      departmentName={department?.name || "Département Digital"}
+      userName={ctx.profile.full_name}
+      roleLabel={ctx.profile.job_title || roleMeta(ctx.profile.role).label}
+      departmentName={ctx.department?.name ?? null}
+      canCreateTask={leader}
+      canCreateMeeting={leader}
     />
   );
 }

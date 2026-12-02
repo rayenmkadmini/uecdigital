@@ -3,709 +3,667 @@
 import { z } from "zod";
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
-import { requireProfile, AuthorizationError } from "@/lib/auth/rbac";
-import type { TaskPriority, TaskStatus } from "@/lib/data/tasks";
+import {
+  assertActionProfile,
+  AuthorizationError,
+  canManageDepartment,
+  isExecutiveRole,
+  type AuthenticatedUserContext,
+} from "@/lib/auth/rbac";
+import { fail, invalid, ok, type ActionResponse } from "@/lib/action-utils";
+import type { BoardColumn, TaskStatus } from "@/lib/labels";
+import type { TablesUpdate } from "@/types/database";
 
-const TaskCreateSchema = z.object({
-  title: z.string().min(3, "Le titre de la tâche doit comporter au moins 3 caractères").max(200),
-  description: z.string().optional().nullable(),
-  acceptance_criteria: z.string().optional().nullable(),
-  project_id: z.string().uuid("ID de projet invalide").optional().nullable(),
-  department_id: z.string().uuid("ID de département invalide"),
+const uuid = z.string().uuid("Identifiant invalide");
+const optionalText = z
+  .string()
+  .trim()
+  .max(5000)
+  .optional()
+  .nullable()
+  .transform((v) => (v ? v : null));
+
+const TaskFieldsSchema = z.object({
+  title: z.string().trim().min(3, "Le titre doit comporter au moins 3 caractères").max(200),
+  description: optionalText,
+  acceptance_criteria: optionalText,
+  project_id: uuid.optional().nullable().or(z.literal("")).transform((v) => v || null),
+  department_id: uuid,
   priority: z.enum(["LOW", "MEDIUM", "HIGH", "CRITICAL"]).default("MEDIUM"),
-  deadline: z.string().optional().nullable(),
-  start_date: z.string().optional().nullable(),
-  assignee_ids: z.array(z.string().uuid()).default([]),
+  deadline: z.string().datetime({ offset: true }).optional().nullable().or(z.literal("")).transform((v) => v || null),
+  start_date: z
+    .string()
+    .regex(/^\d{4}-\d{2}-\d{2}$/, "Date de début invalide")
+    .optional()
+    .nullable()
+    .or(z.literal(""))
+    .transform((v) => v || null),
+  complexity: z.coerce.number().int().min(1).max(5).default(2),
+  estimated_hours: z.coerce
+    .number()
+    .positive()
+    .max(1000)
+    .optional()
+    .nullable()
+    .or(z.literal(""))
+    .transform((v) => (v === "" || v == null ? null : Number(v))),
+  required_skills: z.array(z.string().trim().min(1).max(40)).max(12).default([]),
+  assignee_ids: z.array(uuid).max(10).default([]),
+  meeting_decision_id: uuid.optional().nullable(),
 });
 
-const TaskUpdateSchema = z.object({
-  title: z.string().min(3, "Le titre de la tâche doit comporter au moins 3 caractères").max(200).optional(),
-  description: z.string().optional().nullable(),
-  acceptance_criteria: z.string().optional().nullable(),
-  project_id: z.string().uuid("ID de projet invalide").optional().nullable(),
-  priority: z.enum(["LOW", "MEDIUM", "HIGH", "CRITICAL"]).optional(),
-  deadline: z.string().optional().nullable(),
-  start_date: z.string().optional().nullable(),
+const TaskCreateSchema = TaskFieldsSchema.refine(
+  (d) => !d.deadline || !d.start_date || new Date(d.deadline) >= new Date(`${d.start_date}T00:00:00`),
+  { message: "La deadline doit être postérieure à la date de début", path: ["deadline"] }
+);
+
+const TaskUpdateSchema = TaskFieldsSchema.partial().extend({
+  assignee_ids: z.array(uuid).max(10).optional(),
 });
 
-const TaskStatusEnum = z.enum([
+const StatusSchema = z.enum([
+  "BACKLOG",
   "TODO",
   "IN_PROGRESS",
   "COORDINATOR_REVIEW",
   "SUPER_ADMIN_APPROVAL",
   "APPROVED",
   "REVISION_REQUIRED",
+  "REJECTED",
   "DONE",
   "CANCELLED",
 ]);
 
-const DeliverableSubmitSchema = z.object({
-  taskId: z.string().uuid("ID de tâche invalide"),
-  title: z.string().min(3, "Le titre du livrable doit comporter au moins 3 caractères").max(200),
-  description: z.string().min(3, "La description doit comporter au moins 3 caractères"),
-  fileUrls: z.array(z.string().min(1)).default([]),
+const DeliverableSchema = z.object({
+  taskId: uuid,
+  title: z.string().trim().min(3, "Le titre du livrable doit comporter au moins 3 caractères").max(200),
+  description: z.string().trim().min(3, "Décrivez le livrable (3 caractères minimum)").max(4000),
+  fileUrls: z.array(z.string().trim().url("Lien invalide").max(1000)).max(20).default([]),
 });
 
-const TaskCommentSchema = z.object({
-  taskId: z.string().uuid("ID de tâche invalide"),
-  content: z.string().min(1, "Le commentaire ne peut pas être vide").max(2000, "Commentaire trop long"),
-});
-
-export interface ActionResponse<T = any> {
-  success: boolean;
-  message: string;
-  data?: T;
-  errors?: Record<string, string[]>;
+function revalidateTaskViews(taskId?: string) {
+  revalidatePath("/dashboard/tasks");
+  if (taskId) revalidatePath(`/dashboard/tasks/${taskId}`);
+  revalidatePath("/dashboard");
+  revalidatePath("/dashboard/approvals");
 }
 
-/**
- * Server Action: Create a new Task
- * Authorization: SUPER_ADMIN or COORDINATOR of the target department.
- */
-export async function createTaskAction(rawInput: unknown): Promise<ActionResponse> {
+async function loadTask(supabase: Awaited<ReturnType<typeof createClient>>, taskId: string) {
+  const { data, error } = await supabase
+    .from("tasks")
+    .select("id, title, department_id, status, project_id")
+    .eq("id", taskId)
+    .maybeSingle();
+  if (error || !data) throw new AuthorizationError("Tâche introuvable ou accès refusé.", 404);
+  return data;
+}
+
+async function isAssignee(supabase: Awaited<ReturnType<typeof createClient>>, taskId: string, userId: string) {
+  const { data } = await supabase
+    .from("task_assignees")
+    .select("id")
+    .eq("task_id", taskId)
+    .eq("user_id", userId)
+    .maybeSingle();
+  return Boolean(data);
+}
+
+async function syncAssignees(
+  supabase: Awaited<ReturnType<typeof createClient>>,
+  taskId: string,
+  assigneeIds: string[]
+) {
+  const { data: current } = await supabase.from("task_assignees").select("user_id").eq("task_id", taskId);
+  const currentIds = new Set((current || []).map((r) => r.user_id));
+  const wanted = new Set(assigneeIds);
+  const toRemove = [...currentIds].filter((id) => !wanted.has(id));
+  const toAdd = [...wanted].filter((id) => !currentIds.has(id));
+  if (toRemove.length) {
+    const { error } = await supabase.from("task_assignees").delete().eq("task_id", taskId).in("user_id", toRemove);
+    if (error) throw error;
+  }
+  if (toAdd.length) {
+    const { error } = await supabase.from("task_assignees").insert(toAdd.map((user_id) => ({ task_id: taskId, user_id })));
+    if (error) throw error;
+  }
+}
+
+/** Create a task (department head of the target department, or executive). */
+export async function createTaskAction(rawInput: unknown): Promise<ActionResponse<{ id: string; title: string }>> {
   try {
-    const { user, profile, department } = await requireProfile();
+    const ctx = await assertActionProfile();
+    const parsed = TaskCreateSchema.safeParse(rawInput);
+    if (!parsed.success) return invalid(parsed.error.flatten().fieldErrors, "Tâche invalide");
+    const data = parsed.data;
 
-    const parseResult = TaskCreateSchema.safeParse(rawInput);
-    if (!parseResult.success) {
-      return {
-        success: false,
-        message: "Erreur de validation de la tâche",
-        errors: parseResult.error.flatten().fieldErrors,
-      };
-    }
-
-    const data = parseResult.data;
-
-    const isSuperAdmin = profile.role === "SUPER_ADMIN";
-    const isDeptCoord = profile.role === "COORDINATOR" && department?.id === data.department_id;
-
-    if (!isSuperAdmin && !isDeptCoord) {
-      throw new AuthorizationError("FORBIDDEN: Seuls le Super Admin ou le Coordinateur du pôle peuvent créer des tâches.");
+    if (!canManageDepartment(ctx, data.department_id)) {
+      throw new AuthorizationError("Seuls le chef du département ou la direction peuvent créer des tâches ici.");
     }
 
     const supabase = await createClient();
+    const { data: dept } = await supabase
+      .from("departments")
+      .select("coordinator_id")
+      .eq("id", data.department_id)
+      .maybeSingle();
 
-    // Insert task
-    const { data: newTask, error: insertErr } = await (supabase.from("tasks") as any)
+    const { data: task, error } = await supabase
+      .from("tasks")
       .insert({
         title: data.title,
-        description: data.description || null,
-        acceptance_criteria: data.acceptance_criteria || null,
-        project_id: data.project_id || null,
+        description: data.description,
+        acceptance_criteria: data.acceptance_criteria,
+        project_id: data.project_id,
         department_id: data.department_id,
         priority: data.priority,
         status: "TODO",
-        start_date: data.start_date || null,
-        deadline: data.deadline || null,
-        created_by: user.id,
-        coordinator_id: isDeptCoord ? user.id : null,
+        start_date: data.start_date,
+        deadline: data.deadline,
+        complexity: data.complexity,
+        estimated_hours: data.estimated_hours,
+        required_skills: data.required_skills,
+        meeting_decision_id: data.meeting_decision_id ?? null,
+        created_by: ctx.user.id,
+        coordinator_id: dept?.coordinator_id ?? null,
       })
       .select("id, title")
       .single();
+    if (error || !task) throw error ?? new Error("Création impossible");
 
-    if (insertErr || !newTask) {
-      return {
-        success: false,
-        message: `Erreur base de données: ${insertErr?.message}`,
-      };
+    if (data.assignee_ids.length) {
+      const { error: aErr } = await supabase
+        .from("task_assignees")
+        .insert(data.assignee_ids.map((user_id) => ({ task_id: task.id, user_id })));
+      if (aErr) throw aErr;
     }
 
-    // Insert assignees if any
-    if (data.assignee_ids && data.assignee_ids.length > 0) {
-      const assigneeRows = data.assignee_ids.map((uid) => ({
-        task_id: newTask.id,
-        user_id: uid,
-      }));
-
-      await (supabase.from("task_assignees") as any).insert(assigneeRows);
-
-      // Notify assignees
-      const notificationRows = data.assignee_ids.map((uid) => ({
-        user_id: uid,
-        title: "Nouvelle tâche assignée",
-        message: `Vous avez été assigné à la tâche: "${newTask.title}"`,
-        type: "TASK",
-        link: `/dashboard/tasks`,
-      }));
-      await (supabase.from("notifications") as any).insert(notificationRows);
+    if (data.meeting_decision_id) {
+      await supabase
+        .from("meeting_decisions")
+        .update({ task_id: task.id, status: "IN_PROGRESS" })
+        .eq("id", data.meeting_decision_id);
     }
 
-    // Log activity
-    await (supabase.from("activity_logs") as any).insert({
-      actor_id: user.id,
-      action: "TASK_CREATED",
-      entity_type: "task",
-      entity_id: newTask.id,
-      details: { title: newTask.title, department_id: data.department_id },
-    });
-
-    revalidatePath("/dashboard/tasks");
-    revalidatePath("/dashboard/projects");
-    revalidatePath("/dashboard");
-
-    return {
-      success: true,
-      message: `Tâche "${newTask.title}" créée avec succès.`,
-      data: newTask,
-    };
-  } catch (err: any) {
-    return {
-      success: false,
-      message: err.message || "Erreur lors de la création de la tâche.",
-    };
+    revalidateTaskViews(task.id);
+    return ok(`Tâche « ${task.title} » créée.`, task);
+  } catch (err) {
+    return fail(err, "Erreur lors de la création de la tâche.");
   }
 }
 
-/**
- * Server Action: Update Task Details
- * Authorization: SUPER_ADMIN or COORDINATOR of the task's department.
- */
+/** Update the definition of a task (head / executive). */
 export async function updateTaskAction(taskId: string, rawInput: unknown): Promise<ActionResponse> {
   try {
-    const validId = z.string().uuid("ID de tâche invalide").safeParse(taskId);
-    if (!validId.success) {
-      return { success: false, message: "ID de tâche invalide" };
-    }
+    const id = uuid.parse(taskId);
+    const ctx = await assertActionProfile();
+    const parsed = TaskUpdateSchema.safeParse(rawInput);
+    if (!parsed.success) return invalid(parsed.error.flatten().fieldErrors, "Modification invalide");
 
-    const parseResult = TaskUpdateSchema.safeParse(rawInput);
-    if (!parseResult.success) {
-      return {
-        success: false,
-        message: "Données de modification invalides",
-        errors: parseResult.error.flatten().fieldErrors,
-      };
-    }
-
-    const { user, profile, department } = await requireProfile();
     const supabase = await createClient();
-
-    const { data: task, error: fetchErr } = await (supabase.from("tasks") as any)
-      .select("id, department_id, title")
-      .eq("id", taskId)
-      .single();
-
-    if (fetchErr || !task) {
-      return { success: false, message: "Tâche introuvable" };
+    const task = await loadTask(supabase, id);
+    if (!canManageDepartment(ctx, task.department_id)) {
+      throw new AuthorizationError("Vous n'avez pas l'autorisation de modifier cette tâche.");
     }
 
-    const isSuperAdmin = profile.role === "SUPER_ADMIN";
-    const isDeptCoord = profile.role === "COORDINATOR" && department?.id === task.department_id;
-
-    if (!isSuperAdmin && !isDeptCoord) {
-      throw new AuthorizationError("FORBIDDEN: Vous n'avez pas l'autorisation de modifier cette tâche.");
+    const { assignee_ids, ...fields } = parsed.data;
+    const payload: TablesUpdate<"tasks"> = {};
+    for (const [key, value] of Object.entries(fields)) {
+      if (value !== undefined) (payload as Record<string, unknown>)[key] = value;
+    }
+    if (payload.department_id && payload.department_id !== task.department_id && !isExecutiveRole(ctx.profile.role)) {
+      throw new AuthorizationError("Seule la direction peut transférer une tâche vers un autre département.");
     }
 
-    const data = parseResult.data;
-    const updatePayload: Record<string, any> = {
-      updated_at: new Date().toISOString(),
-    };
-    if (data.title !== undefined) updatePayload.title = data.title;
-    if (data.description !== undefined) updatePayload.description = data.description;
-    if (data.acceptance_criteria !== undefined) updatePayload.acceptance_criteria = data.acceptance_criteria;
-    if (data.project_id !== undefined) updatePayload.project_id = data.project_id;
-    if (data.priority !== undefined) updatePayload.priority = data.priority;
-    if (data.deadline !== undefined) updatePayload.deadline = data.deadline;
-    if (data.start_date !== undefined) updatePayload.start_date = data.start_date;
-
-    const { error: updateErr } = await (supabase.from("tasks") as any)
-      .update(updatePayload)
-      .eq("id", taskId);
-
-    if (updateErr) {
-      return { success: false, message: `Erreur: ${updateErr.message}` };
+    if (Object.keys(payload).length) {
+      const { error } = await supabase.from("tasks").update(payload).eq("id", id);
+      if (error) throw error;
     }
+    if (assignee_ids) await syncAssignees(supabase, id, assignee_ids);
 
-    // Log activity
-    await (supabase.from("activity_logs") as any).insert({
-      actor_id: user.id,
-      action: "TASK_UPDATED",
-      entity_type: "task",
-      entity_id: taskId,
-      details: { title: task.title, changes: updatePayload },
-    });
-
-    revalidatePath("/dashboard/tasks");
-    revalidatePath(`/dashboard/tasks/${taskId}`);
-    revalidatePath("/dashboard");
-
-    return {
-      success: true,
-      message: "Tâche mise à jour avec succès.",
-    };
-  } catch (err: any) {
-    return { success: false, message: err.message || "Erreur lors de la mise à jour." };
+    revalidateTaskViews(id);
+    return ok("Tâche mise à jour.");
+  } catch (err) {
+    return fail(err, "Erreur lors de la mise à jour.");
   }
 }
 
-/**
- * Server Action: Update Task Status
- * Workflow security:
- * - Members can update to 'TODO' or 'IN_PROGRESS' for tasks assigned to them.
- * - Submissions must go through submitDeliverableAction.
- * - Final approval is exclusively reserved for SUPER_ADMIN.
- */
-export async function updateTaskStatusAction(
-  taskId: string,
-  newStatus: TaskStatus
-): Promise<ActionResponse> {
+/** Replace the assignees of a task (head / executive). */
+export async function assignTaskMembersAction(taskId: string, assigneeIds: string[]): Promise<ActionResponse> {
   try {
-    const validId = z.string().uuid("ID de tâche invalide").safeParse(taskId);
-    if (!validId.success) {
-      return { success: false, message: "ID de tâche invalide" };
-    }
-
-    const validStatus = TaskStatusEnum.safeParse(newStatus);
-    if (!validStatus.success) {
-      return { success: false, message: "Statut de tâche invalide" };
-    }
-
-    const statusValue = validStatus.data;
-    const { user, profile, department } = await requireProfile();
-
-    // Disallow setting 'APPROVED' directly without going through final approval workflow
-    if (statusValue === "APPROVED" && profile.role !== "SUPER_ADMIN") {
-      throw new AuthorizationError("FORBIDDEN: Seul le Super Administrateur peut approuver définitivement une tâche.");
-    }
-
+    const id = uuid.parse(taskId);
+    const ids = z.array(uuid).max(10).parse(assigneeIds);
+    const ctx = await assertActionProfile();
     const supabase = await createClient();
-
-    // Check task ownership / assignment
-    const { data: task, error: fetchErr } = await (supabase.from("tasks") as any)
-      .select("id, department_id, status, title, coordinator_id, created_by")
-      .eq("id", taskId)
-      .single();
-
-    if (fetchErr || !task) {
-      return { success: false, message: "Tâche introuvable" };
+    const task = await loadTask(supabase, id);
+    if (!canManageDepartment(ctx, task.department_id)) {
+      throw new AuthorizationError("Seuls le chef du département ou la direction peuvent attribuer cette tâche.");
     }
-
-    const isSuperAdmin = profile.role === "SUPER_ADMIN";
-    const isDeptCoord = profile.role === "COORDINATOR" && department?.id === task.department_id;
-
-    // Prevent regressing approved, locked or review tasks by non-super-admin
-    const lockedStatuses: TaskStatus[] = ["COORDINATOR_REVIEW", "SUPER_ADMIN_APPROVAL", "APPROVED", "DONE", "CANCELLED"];
-    if (lockedStatuses.includes(task.status as TaskStatus) && !isSuperAdmin) {
-      throw new AuthorizationError(
-        `FORBIDDEN: Cette tâche est en phase "${task.status}" et ne peut pas être modifiée unilatéralement.`
-      );
-    }
-
-    if (!isSuperAdmin && !isDeptCoord) {
-      // Check if user is an assigned member
-      const { data: assignment } = await (supabase.from("task_assignees") as any)
-        .select("id")
-        .eq("task_id", taskId)
-        .eq("user_id", user.id)
-        .maybeSingle();
-
-      if (!assignment) {
-        throw new AuthorizationError("FORBIDDEN: Vous n'êtes pas assigné à cette tâche.");
-      }
-
-      // Member can only move between TODO and IN_PROGRESS
-      if (statusValue !== "TODO" && statusValue !== "IN_PROGRESS") {
-        throw new AuthorizationError(
-          "FORBIDDEN: Pour soumettre ce travail à validation, utilisez le formulaire de dépôt de livrable."
-        );
-      }
-    }
-
-    const { error: updateErr } = await (supabase.from("tasks") as any)
-      .update({ status: statusValue, updated_at: new Date().toISOString() })
-      .eq("id", taskId);
-
-    if (updateErr) {
-      return { success: false, message: updateErr.message };
-    }
-
-    // Audit log
-    await (supabase.from("activity_logs") as any).insert({
-      actor_id: user.id,
-      action: "TASK_STATUS_UPDATED",
-      entity_type: "task",
-      entity_id: taskId,
-      details: { title: task.title, previousStatus: task.status, newStatus: statusValue },
-    });
-
-    revalidatePath("/dashboard/tasks");
-    revalidatePath(`/dashboard/tasks/${taskId}`);
-    revalidatePath("/dashboard");
-
-    return {
-      success: true,
-      message: `Statut de la tâche mis à jour (${statusValue}).`,
-    };
-  } catch (err: any) {
-    return { success: false, message: err.message };
+    await syncAssignees(supabase, id, ids);
+    revalidateTaskViews(id);
+    return ok("Attribution mise à jour.");
+  } catch (err) {
+    return fail(err, "Erreur lors de l'attribution.");
   }
 }
 
+/** Generic status change. Business rules are enforced again by database triggers. */
+export async function updateTaskStatusAction(taskId: string, newStatus: TaskStatus): Promise<ActionResponse> {
+  try {
+    const id = uuid.parse(taskId);
+    const status = StatusSchema.parse(newStatus);
+    const ctx = await assertActionProfile();
+    const supabase = await createClient();
+    const task = await loadTask(supabase, id);
+
+    const manager = canManageDepartment(ctx, task.department_id);
+    if (!manager) {
+      if (!(await isAssignee(supabase, id, ctx.user.id))) {
+        throw new AuthorizationError("Vous n'êtes pas assigné(e) à cette tâche.");
+      }
+      if (status !== "TODO" && status !== "IN_PROGRESS") {
+        throw new AuthorizationError("Pour envoyer en validation, déposez un livrable.");
+      }
+    }
+    if ((status === "APPROVED" || status === "DONE") && !isExecutiveRole(ctx.profile.role)) {
+      throw new AuthorizationError("La validation définitive est réservée au Super Admin et au Manager général.");
+    }
+
+    const { error } = await supabase.from("tasks").update({ status }).eq("id", id);
+    if (error) throw error;
+    revalidateTaskViews(id);
+    return ok("Statut mis à jour.");
+  } catch (err) {
+    return fail(err, "Changement de statut impossible.");
+  }
+}
+
+/** Report progress (assignee or head). */
+export async function updateTaskProgressAction(taskId: string, progress: number): Promise<ActionResponse> {
+  try {
+    const id = uuid.parse(taskId);
+    const value = z.coerce.number().int().min(0).max(100).parse(progress);
+    const ctx = await assertActionProfile();
+    const supabase = await createClient();
+    const task = await loadTask(supabase, id);
+    if (!canManageDepartment(ctx, task.department_id) && !(await isAssignee(supabase, id, ctx.user.id))) {
+      throw new AuthorizationError("Vous n'êtes pas assigné(e) à cette tâche.");
+    }
+    const patch: { progress: number; status?: string } = { progress: value };
+    if (value > 0 && (task.status === "TODO" || task.status === "BACKLOG")) patch.status = "IN_PROGRESS";
+    const { error } = await supabase.from("tasks").update(patch).eq("id", id);
+    if (error) throw error;
+    revalidateTaskViews(id);
+    return ok(`Avancement : ${value} %`);
+  } catch (err) {
+    return fail(err, "Mise à jour de l'avancement impossible.");
+  }
+}
+
+export type BoardMoveResult = {
+  status?: TaskStatus;
+  needsDeliverable?: boolean;
+  needsReason?: boolean;
+};
+
 /**
- * Server Action: Submit a Work Deliverable
- * Submits work to the Coordinator for technical review.
+ * Kanban drag & drop. Columns map onto the validation workflow:
+ * - todo / in_progress: direct status change
+ * - validation: requires a deliverable (client opens the submission form)
+ * - done: head → forwards for final approval; executive → approves / closes
+ * - refused: requires a reason (client opens the refusal form)
  */
+export async function moveTaskOnBoardAction(taskId: string, column: BoardColumn): Promise<ActionResponse<BoardMoveResult>> {
+  try {
+    const id = uuid.parse(taskId);
+    const target = z.enum(["todo", "in_progress", "validation", "done", "refused"]).parse(column);
+    const ctx = await assertActionProfile();
+    const supabase = await createClient();
+    const task = await loadTask(supabase, id);
+    const manager = canManageDepartment(ctx, task.department_id);
+    const executive = isExecutiveRole(ctx.profile.role);
+
+    if (target === "todo" || target === "in_progress") {
+      const status: TaskStatus = target === "todo" ? "TODO" : "IN_PROGRESS";
+      const res = await updateTaskStatusAction(id, status);
+      return res.success ? ok(res.message, { status }) : { success: false, message: res.message };
+    }
+
+    if (target === "validation") {
+      if (["COORDINATOR_REVIEW", "SUPER_ADMIN_APPROVAL", "SUBMITTED"].includes(task.status)) {
+        return ok("La tâche est déjà en validation.", { status: task.status as TaskStatus });
+      }
+      return ok("Déposez le livrable pour envoyer la tâche en validation.", { needsDeliverable: true });
+    }
+
+    if (target === "refused") {
+      if (!manager) throw new AuthorizationError("Seul un responsable peut refuser une tâche.");
+      return ok("Indiquez le motif du refus.", { needsReason: true });
+    }
+
+    // target === "done"
+    if (executive) {
+      const res = await reviewTaskAction(id, "APPROVE", "Validé depuis le tableau Kanban.");
+      return res.success ? ok(res.message, { status: "APPROVED" }) : { success: false, message: res.message };
+    }
+    if (manager && task.status === "COORDINATOR_REVIEW") {
+      const res = await reviewTaskAction(id, "FORWARD", "Validé par le chef de département.");
+      return res.success ? ok(res.message, { status: "SUPER_ADMIN_APPROVAL" }) : { success: false, message: res.message };
+    }
+    throw new AuthorizationError(
+      manager
+        ? "La tâche doit d'abord être soumise (livrable) avant d'être validée."
+        : "Seuls les responsables peuvent valider une tâche."
+    );
+  } catch (err) {
+    return fail(err, "Déplacement impossible.");
+  }
+}
+
+type ReviewDecision = "FORWARD" | "REVISION" | "APPROVE" | "REJECT";
+
+/**
+ * Validation workflow on the latest pending deliverable.
+ * Head of department: FORWARD (to final approval), REVISION, REJECT.
+ * Executive (Super Admin / Manager): APPROVE, REVISION, REJECT — also closes tasks without deliverable.
+ */
+export async function reviewTaskAction(taskId: string, decision: ReviewDecision, notes?: string): Promise<ActionResponse> {
+  try {
+    const id = uuid.parse(taskId);
+    const kind = z.enum(["FORWARD", "REVISION", "APPROVE", "REJECT"]).parse(decision);
+    const reason = (notes || "").trim().slice(0, 1000);
+    if ((kind === "REVISION" || kind === "REJECT") && reason.length < 3) {
+      return { success: false, message: "Merci de préciser le motif (3 caractères minimum)." };
+    }
+
+    const ctx = await assertActionProfile();
+    const supabase = await createClient();
+    const task = await loadTask(supabase, id);
+    const executive = isExecutiveRole(ctx.profile.role);
+    const head = canManageDepartment(ctx, task.department_id);
+    if (!head) throw new AuthorizationError("Vous n'êtes pas responsable de cette tâche.");
+    if (kind === "APPROVE" && !executive) {
+      throw new AuthorizationError("La validation définitive est réservée à la direction.");
+    }
+
+    const { data: pending } = await supabase
+      .from("task_submissions")
+      .select("id, status, version")
+      .eq("task_id", id)
+      .in("status", ["PENDING_COORDINATOR", "PENDING_SUPER_ADMIN"])
+      .order("version", { ascending: false })
+      .limit(1)
+      .maybeSingle();
+
+    if (kind === "FORWARD" && (!pending || pending.status !== "PENDING_COORDINATOR")) {
+      throw new AuthorizationError("Aucun livrable en attente de validation par le chef de département.");
+    }
+    if (!pending && kind === "REVISION") {
+      throw new AuthorizationError("Aucun livrable à réviser.");
+    }
+
+    const now = new Date().toISOString();
+    let subPatch: TablesUpdate<"task_submissions"> | null = null;
+    let taskStatus: TaskStatus;
+    let history: string;
+
+    switch (kind) {
+      case "FORWARD":
+        subPatch = { status: "PENDING_SUPER_ADMIN", coordinator_id: ctx.user.id, coordinateur_notes: reason || null, reviewed_by_coordinator_at: now };
+        taskStatus = "SUPER_ADMIN_APPROVAL";
+        history = "COORDINATOR_FORWARDED";
+        break;
+      case "REVISION":
+        subPatch = executive && pending?.status === "PENDING_SUPER_ADMIN"
+          ? { status: "REVISION_REQUIRED", super_admin_notes: reason }
+          : { status: "REVISION_REQUIRED", coordinator_id: ctx.user.id, coordinateur_notes: reason, reviewed_by_coordinator_at: now };
+        taskStatus = "REVISION_REQUIRED";
+        history = executive && pending?.status === "PENDING_SUPER_ADMIN" ? "SUPER_ADMIN_REQUESTED_REVISION" : "COORDINATOR_REQUESTED_REVISION";
+        break;
+      case "APPROVE":
+        subPatch = pending ? { status: "APPROVED", super_admin_notes: reason || "Validé." } : null;
+        taskStatus = pending ? "APPROVED" : "DONE";
+        history = "SUPER_ADMIN_APPROVED";
+        break;
+      case "REJECT":
+      default:
+        subPatch = pending
+          ? executive
+            ? { status: "REJECTED", super_admin_notes: reason }
+            : { status: "REJECTED", coordinator_id: ctx.user.id, coordinateur_notes: reason, reviewed_by_coordinator_at: now }
+          : null;
+        taskStatus = "REJECTED";
+        history = executive ? "SUPER_ADMIN_REJECTED" : "COORDINATOR_REJECTED";
+        break;
+    }
+
+    if (pending && subPatch) {
+      const { error: subErr } = await supabase.from("task_submissions").update(subPatch).eq("id", pending.id);
+      if (subErr) throw subErr;
+    }
+    const { error: taskErr } = await supabase.from("tasks").update({ status: taskStatus }).eq("id", id);
+    if (taskErr) throw taskErr;
+
+    if (pending) {
+      await supabase.from("approval_history").insert({
+        submission_id: pending.id,
+        task_id: id,
+        actor_id: ctx.user.id,
+        action: history,
+        decision_reason: reason || null,
+      });
+    }
+
+    revalidateTaskViews(id);
+    const messages: Record<ReviewDecision, string> = {
+      FORWARD: "Livrable validé et transmis pour validation finale.",
+      REVISION: "Révision demandée au collaborateur.",
+      APPROVE: "Tâche validée définitivement.",
+      REJECT: "Tâche refusée.",
+    };
+    return ok(messages[kind]);
+  } catch (err) {
+    return fail(err, "Validation impossible.");
+  }
+}
+
+/** Deposit a deliverable and send the task to validation. */
 export async function submitDeliverableAction(
   taskId: string,
   title: string,
   description: string,
   fileUrls: string[] = []
-): Promise<ActionResponse> {
+): Promise<ActionResponse<{ id: string; version: number }>> {
   try {
-    const parseResult = DeliverableSubmitSchema.safeParse({
-      taskId,
-      title,
-      description,
-      fileUrls,
-    });
+    const parsed = DeliverableSchema.safeParse({ taskId, title, description, fileUrls });
+    if (!parsed.success) return invalid(parsed.error.flatten().fieldErrors, "Livrable invalide");
+    const data = parsed.data;
 
-    if (!parseResult.success) {
-      return {
-        success: false,
-        message: "Erreur de validation du livrable",
-        errors: parseResult.error.flatten().fieldErrors,
-      };
-    }
-
-    const validData = parseResult.data;
-    const { user, profile, department } = await requireProfile();
+    const ctx = await assertActionProfile();
     const supabase = await createClient();
+    const task = await loadTask(supabase, data.taskId);
 
-    // Verify task exists and caller has authority (assigned, coordinator of dept, or super admin)
-    const { data: task, error: taskErr } = await (supabase.from("tasks") as any)
-      .select("id, department_id, title, status, coordinator_id")
-      .eq("id", validData.taskId)
-      .single();
-
-    if (taskErr || !task) return { success: false, message: "Tâche introuvable" };
-
-    if (task.status === "APPROVED" || task.status === "DONE" || task.status === "CANCELLED") {
-      return {
-        success: false,
-        message: `FORBIDDEN: Impossible de soumettre un livrable pour une tâche au statut "${task.status}".`,
-      };
+    if (["APPROVED", "DONE", "CANCELLED", "REJECTED"].includes(task.status)) {
+      throw new AuthorizationError("Cette tâche est clôturée.");
+    }
+    if (["COORDINATOR_REVIEW", "SUPER_ADMIN_APPROVAL"].includes(task.status)) {
+      throw new AuthorizationError("Un livrable est déjà en cours de validation.");
+    }
+    if (!(await isAssignee(supabase, data.taskId, ctx.user.id))) {
+      throw new AuthorizationError("Seules les personnes assignées peuvent déposer un livrable.");
     }
 
-    if (task.status === "COORDINATOR_REVIEW" || task.status === "SUPER_ADMIN_APPROVAL") {
-      return {
-        success: false,
-        message: `FORBIDDEN: Impossible de soumettre un nouveau livrable car la tâche est en statut "${task.status}".`,
-      };
-    }
-
-    // Concurrency guard: verify no active pending submission already exists for this task
-    const { data: activePending } = await (supabase.from("task_submissions") as any)
-      .select("id, status")
-      .eq("task_id", validData.taskId)
-      .in("status", ["PENDING_COORDINATOR", "PENDING_SUPER_ADMIN"])
-      .maybeSingle();
-
-    if (activePending) {
-      return {
-        success: false,
-        message: "Une soumission pour cette tâche est déjà en cours d'examen. Veuillez attendre la revue avant de déposer une nouvelle version.",
-      };
-    }
-
-    const isSuperAdmin = profile.role === "SUPER_ADMIN";
-    const isDeptCoord = profile.role === "COORDINATOR" && department?.id === task.department_id;
-
-    if (!isSuperAdmin && !isDeptCoord) {
-      const { data: assignment } = await (supabase.from("task_assignees") as any)
-        .select("id")
-        .eq("task_id", validData.taskId)
-        .eq("user_id", user.id)
-        .maybeSingle();
-
-      if (!assignment) {
-        throw new AuthorizationError(
-          "FORBIDDEN: Vous n'êtes pas assigné à cette tâche pour y déposer un livrable."
-        );
-      }
-    }
-
-    // Get highest version
-    const { data: prevSubs } = await (supabase.from("task_submissions") as any)
+    const { data: prev } = await supabase
+      .from("task_submissions")
       .select("version")
-      .eq("task_id", validData.taskId)
+      .eq("task_id", data.taskId)
       .order("version", { ascending: false })
-      .limit(1);
+      .limit(1)
+      .maybeSingle();
+    const version = (prev?.version ?? 0) + 1;
 
-    const nextVersion = prevSubs && prevSubs.length > 0 ? prevSubs[0].version + 1 : 1;
+    if (task.status === "TODO" || task.status === "BACKLOG") {
+      await supabase.from("tasks").update({ status: "IN_PROGRESS" }).eq("id", data.taskId);
+    }
 
-    // Insert submission
-    const { data: newSub, error: subErr } = await (supabase.from("task_submissions") as any)
+    const { data: sub, error } = await supabase
+      .from("task_submissions")
       .insert({
-        task_id: validData.taskId,
-        submitted_by: user.id,
-        version: nextVersion,
-        title: validData.title,
-        description: validData.description,
-        file_urls: validData.fileUrls,
+        task_id: data.taskId,
+        submitted_by: ctx.user.id,
+        version,
+        title: data.title,
+        description: data.description,
+        file_urls: data.fileUrls,
         status: "PENDING_COORDINATOR",
       })
-      .select("id")
+      .select("id, version")
       .single();
+    if (error || !sub) throw error ?? new Error("Dépôt impossible");
 
-    if (subErr || !newSub) {
-      return { success: false, message: `Erreur lors du dépôt du livrable: ${subErr?.message}` };
-    }
+    const { error: statusErr } = await supabase
+      .from("tasks")
+      .update({ status: "COORDINATOR_REVIEW", progress: 100 })
+      .eq("id", data.taskId);
+    if (statusErr) throw statusErr;
 
-    // Update task status to COORDINATOR_REVIEW
-    await (supabase.from("tasks") as any)
-      .update({ status: "COORDINATOR_REVIEW", updated_at: new Date().toISOString() })
-      .eq("id", validData.taskId);
-
-    // Log in approval history
-    await (supabase.from("approval_history") as any).insert({
-      submission_id: newSub.id,
-      task_id: validData.taskId,
-      actor_id: user.id,
+    await supabase.from("approval_history").insert({
+      submission_id: sub.id,
+      task_id: data.taskId,
+      actor_id: ctx.user.id,
       action: "SUBMITTED",
-      decision_reason: `Version ${nextVersion} soumise pour revue d'équipe : ${validData.title}`,
+      decision_reason: `Version ${version} : ${data.title}`,
     });
 
-    // Log activity
-    await (supabase.from("activity_logs") as any).insert({
-      actor_id: user.id,
-      action: "DELIVERABLE_SUBMITTED",
-      entity_type: "task_submissions",
-      entity_id: newSub.id,
-      details: { taskId: validData.taskId, taskTitle: task.title, version: nextVersion, title: validData.title },
-    });
-
-    // Notify coordinator if assigned, or target department coordinators
-    if (task.coordinator_id) {
-      await (supabase.from("notifications") as any).insert({
-        user_id: task.coordinator_id,
-        title: "Nouveau livrable à valider",
-        message: `${profile.full_name} a déposé un livrable (v${nextVersion}) pour "${task.title}".`,
-        type: "APPROVAL",
-        link: `/dashboard/approvals`,
-      });
-    }
-
-    revalidatePath("/dashboard/tasks");
-    revalidatePath(`/dashboard/tasks/${validData.taskId}`);
-    revalidatePath("/dashboard/approvals");
-    revalidatePath("/dashboard");
-
-    return {
-      success: true,
-      message: `Livrable (v${nextVersion}) soumis avec succès au coordinateur pour revue technique.`,
-      data: newSub,
-    };
-  } catch (err: any) {
-    return { success: false, message: err.message };
+    revalidateTaskViews(data.taskId);
+    return ok(`Livrable v${version} envoyé en validation.`, sub);
+  } catch (err) {
+    return fail(err, "Dépôt du livrable impossible.");
   }
 }
 
-/**
- * Server Action: Add Comment to Task
- */
-export async function addTaskCommentAction(taskId: string, content: string): Promise<ActionResponse> {
+/** Comment on a task, with optional @mentions (notified by the database). */
+export async function addTaskCommentAction(
+  taskId: string,
+  content: string,
+  mentions: string[] = []
+): Promise<ActionResponse<{ id: string }>> {
   try {
-    const parseResult = TaskCommentSchema.safeParse({ taskId, content });
-    if (!parseResult.success) {
-      return {
-        success: false,
-        message: "Commentaire invalide",
-        errors: parseResult.error.flatten().fieldErrors,
-      };
-    }
-
-    const { user, profile, department } = await requireProfile();
+    const id = uuid.parse(taskId);
+    const text = z.string().trim().min(1, "Le commentaire est vide").max(2000, "Commentaire trop long").parse(content);
+    const mentionIds = z.array(uuid).max(20).parse(Array.from(new Set(mentions)));
+    const ctx = await assertActionProfile();
     const supabase = await createClient();
 
-    // Verify task exists and user has access (Super Admin, dept coordinator, or assigned member)
-    const { data: task } = await (supabase.from("tasks") as any)
-      .select("id, department_id, title")
-      .eq("id", taskId)
-      .single();
-
-    if (!task) return { success: false, message: "Tâche introuvable" };
-
-    const isSuperAdmin = profile.role === "SUPER_ADMIN";
-    const isDeptCoord = profile.role === "COORDINATOR" && department?.id === task.department_id;
-
-    if (!isSuperAdmin && !isDeptCoord) {
-      const { data: assignment } = await (supabase.from("task_assignees") as any)
-        .select("id")
-        .eq("task_id", taskId)
-        .eq("user_id", user.id)
-        .maybeSingle();
-
-      if (!assignment) {
-        throw new AuthorizationError("FORBIDDEN: Vous n'avez pas accès aux commentaires de cette tâche.");
-      }
-    }
-
-    const { data: comment, error } = await (supabase.from("task_comments") as any)
-      .insert({
-        task_id: taskId,
-        user_id: user.id,
-        content: content.trim(),
-      })
+    const { data, error } = await supabase
+      .from("task_comments")
+      .insert({ task_id: id, user_id: ctx.user.id, content: text, mentions: mentionIds })
       .select("id")
       .single();
+    if (error || !data) throw error ?? new Error("Commentaire impossible");
 
-    if (error) {
-      return { success: false, message: error.message };
-    }
-
-    // Log activity
-    await (supabase.from("activity_logs") as any).insert({
-      actor_id: user.id,
-      action: "TASK_COMMENT_ADDED",
-      entity_type: "task",
-      entity_id: taskId,
-      details: { taskTitle: task.title, commentId: comment?.id },
-    });
-
-    revalidatePath(`/dashboard/tasks`);
-    revalidatePath(`/dashboard/tasks/${taskId}`);
-    return { success: true, message: "Commentaire publié avec succès." };
-  } catch (err: any) {
-    return { success: false, message: err.message };
+    revalidatePath(`/dashboard/tasks/${id}`);
+    return ok("Commentaire publié.", data);
+  } catch (err) {
+    return fail(err, "Impossible de publier le commentaire.");
   }
 }
 
-/**
- * Server Action: Delete Task
- * Authorization: SUPER_ADMIN or COORDINATOR of the task's department.
- */
+export async function deleteTaskCommentAction(commentId: string): Promise<ActionResponse> {
+  try {
+    const id = uuid.parse(commentId);
+    await assertActionProfile();
+    const supabase = await createClient();
+    const { data, error } = await supabase.from("task_comments").delete().eq("id", id).select("task_id");
+    if (error) throw error;
+    if (!data?.length) throw new AuthorizationError("Commentaire introuvable ou non autorisé.");
+    revalidatePath(`/dashboard/tasks/${data[0].task_id}`);
+    return ok("Commentaire supprimé.");
+  } catch (err) {
+    return fail(err);
+  }
+}
+
+/** Delete a task (head / executive). */
 export async function deleteTaskAction(taskId: string): Promise<ActionResponse> {
   try {
-    const validId = z.string().uuid("ID de tâche invalide").safeParse(taskId);
-    if (!validId.success) {
-      return { success: false, message: "ID de tâche invalide" };
-    }
-
-    const { user, profile, department } = await requireProfile();
+    const id = uuid.parse(taskId);
+    const ctx = await assertActionProfile();
     const supabase = await createClient();
-
-    const { data: task, error: fetchErr } = await (supabase.from("tasks") as any)
-      .select("id, department_id, title, status")
-      .eq("id", taskId)
-      .single();
-
-    if (fetchErr || !task) {
-      return { success: false, message: "Tâche introuvable" };
+    const task = await loadTask(supabase, id);
+    if (!canManageDepartment(ctx, task.department_id)) {
+      throw new AuthorizationError("Vous ne pouvez pas supprimer cette tâche.");
     }
-
-    const isSuperAdmin = profile.role === "SUPER_ADMIN";
-    const isDeptCoord = profile.role === "COORDINATOR" && department?.id === task.department_id;
-
-    if (!isSuperAdmin && !isDeptCoord) {
-      throw new AuthorizationError("FORBIDDEN: Seuls le Super Admin ou le Coordinateur peuvent supprimer cette tâche.");
-    }
-
-    // Delete assignees and comments first
-    await (supabase.from("task_assignees") as any).delete().eq("task_id", taskId);
-    await (supabase.from("task_comments") as any).delete().eq("task_id", taskId);
-
-    const { error: delErr } = await (supabase.from("tasks") as any)
-      .delete()
-      .eq("id", taskId);
-
-    if (delErr) {
-      return { success: false, message: `Erreur lors de la suppression: ${delErr.message}` };
-    }
-
-    // Log activity
-    await (supabase.from("activity_logs") as any).insert({
-      actor_id: user.id,
-      action: "TASK_DELETED",
-      entity_type: "task",
-      entity_id: taskId,
-      details: { title: task.title },
-    });
-
-    revalidatePath("/dashboard/tasks");
-    revalidatePath("/dashboard");
-
-    return {
-      success: true,
-      message: `Tâche "${task.title}" supprimée avec succès.`,
-    };
-  } catch (err: any) {
-    return { success: false, message: err.message || "Erreur lors de la suppression." };
+    const { error } = await supabase.from("tasks").delete().eq("id", id);
+    if (error) throw error;
+    revalidateTaskViews();
+    return ok(`Tâche « ${task.title} » supprimée.`);
+  } catch (err) {
+    return fail(err, "Suppression impossible.");
   }
 }
 
-/**
- * Server Action: Assign Members to Task
- */
-export async function assignTaskMembersAction(
-  taskId: string,
-  userIds: string[]
-): Promise<ActionResponse> {
+export interface AssigneeSuggestion {
+  user_id: string;
+  full_name: string;
+  avatar_url: string | null;
+  job_title: string | null;
+  department_name: string | null;
+  same_department: boolean;
+  matched_skills: string[];
+  load_ratio: number;
+  active_tasks: number;
+  conflicts: number;
+  score: number;
+  reasons: string[];
+}
+
+/** Smart assignment: ranked collaborators for a department / skills / deadline. */
+export async function getAssignmentSuggestionsAction(input: {
+  department_id: string;
+  required_skills?: string[];
+  deadline?: string | null;
+  complexity?: number;
+}): Promise<ActionResponse<AssigneeSuggestion[]>> {
   try {
-    const validTaskId = z.string().uuid("ID de tâche invalide").safeParse(taskId);
-    const validUserIds = z.array(z.string().uuid()).safeParse(userIds);
+    const params = z
+      .object({
+        department_id: uuid,
+        required_skills: z.array(z.string().max(40)).max(12).default([]),
+        deadline: z.string().datetime({ offset: true }).nullable().optional(),
+        complexity: z.coerce.number().int().min(1).max(5).default(2),
+      })
+      .parse(input);
+    const ctx = await assertActionProfile();
+    if (!canManageDepartment(ctx, params.department_id)) return ok("", []);
 
-    if (!validTaskId.success || !validUserIds.success) {
-      return { success: false, message: "Paramètres d'assignation invalides" };
-    }
-
-    const { user, profile, department } = await requireProfile();
     const supabase = await createClient();
-
-    const { data: task, error: fetchErr } = await (supabase.from("tasks") as any)
-      .select("id, department_id, title")
-      .eq("id", taskId)
-      .single();
-
-    if (fetchErr || !task) {
-      return { success: false, message: "Tâche introuvable" };
-    }
-
-    const isSuperAdmin = profile.role === "SUPER_ADMIN";
-    const isDeptCoord = profile.role === "COORDINATOR" && department?.id === task.department_id;
-
-    if (!isSuperAdmin && !isDeptCoord) {
-      throw new AuthorizationError("FORBIDDEN: Vous n'avez pas l'autorisation d'assigner des membres à cette tâche.");
-    }
-
-    // Remove existing assignments
-    await (supabase.from("task_assignees") as any).delete().eq("task_id", taskId);
-
-    // Insert new assignments
-    if (validUserIds.data.length > 0) {
-      const rows = validUserIds.data.map((uid) => ({
-        task_id: taskId,
-        user_id: uid,
-      }));
-      await (supabase.from("task_assignees") as any).insert(rows);
-
-      // Notify
-      const notificationRows = validUserIds.data.map((uid) => ({
-        user_id: uid,
-        title: "Tâche assignée",
-        message: `Vous êtes affecté à la tâche: "${task.title}"`,
-        type: "TASK",
-        link: `/dashboard/tasks`,
-      }));
-      await (supabase.from("notifications") as any).insert(notificationRows);
-    }
-
-    // Log activity
-    await (supabase.from("activity_logs") as any).insert({
-      actor_id: user.id,
-      action: "TASK_MEMBERS_ASSIGNED",
-      entity_type: "task",
-      entity_id: taskId,
-      details: { taskTitle: task.title, count: validUserIds.data.length },
+    const { data, error } = await supabase.rpc("suggest_assignees", {
+      p_department_id: params.department_id,
+      p_required_skills: params.required_skills,
+      p_deadline: params.deadline ?? undefined,
+      p_complexity: params.complexity,
+      p_limit: 6,
     });
-
-    revalidatePath("/dashboard/tasks");
-    revalidatePath(`/dashboard/tasks/${taskId}`);
-
-    return {
-      success: true,
-      message: "Assignations de la tâche mises à jour.",
-    };
-  } catch (err: any) {
-    return { success: false, message: err.message };
+    if (error) throw error;
+    return ok(
+      "",
+      (data || []).map((s) => ({
+        user_id: s.user_id ?? "",
+        full_name: s.full_name ?? "",
+        avatar_url: s.avatar_url,
+        job_title: s.job_title,
+        department_name: s.department_name,
+        same_department: Boolean(s.same_department),
+        matched_skills: s.matched_skills ?? [],
+        load_ratio: Number(s.load_ratio ?? 0),
+        active_tasks: s.active_tasks ?? 0,
+        conflicts: s.conflicts ?? 0,
+        score: Number(s.score ?? 0),
+        reasons: s.reasons ?? [],
+      }))
+    );
+  } catch (err) {
+    return fail(err, "Suggestions indisponibles.");
   }
 }
+

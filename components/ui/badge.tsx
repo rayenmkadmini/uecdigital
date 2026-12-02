@@ -36,7 +36,7 @@ export function Badge({
   ...props
 }: BadgeProps) {
   const variants: Record<string, string> = {
-    default: "bg-[#172033]/90 text-slate-300 border-[#27354F]",
+    default: "bg-uec-elevated/90 text-slate-300 border-uec-borderLight",
     superAdmin:
       "bg-red-950/80 text-red-200 border-red-700/60 shadow-sm shadow-red-950/50",
     coordinator:

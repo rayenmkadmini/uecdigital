@@ -94,7 +94,7 @@ export function RequestRejectionModal({
                 key={idx}
                 type="button"
                 onClick={() => setReason(preset)}
-                className="text-left text-xs p-2 rounded bg-[#111827] border border-[#27354F] hover:border-slate-500 text-slate-300 hover:text-white transition-colors"
+                className="text-left text-xs p-2 rounded bg-uec-surface border border-uec-borderLight hover:border-slate-500 text-slate-300 hover:text-white transition-colors"
               >
                 • {preset}
               </button>
@@ -112,11 +112,11 @@ export function RequestRejectionModal({
             value={reason}
             onChange={(e) => setReason(e.target.value)}
             placeholder="Expliquez au demandeur la raison du refus ou ce qui doit être modifié..."
-            className="w-full px-3 py-2 text-xs bg-[#111827] border border-[#27354F] rounded-lg text-white placeholder-slate-500 focus:outline-none focus:border-uec-red resize-none"
+            className="w-full px-3 py-2 text-xs bg-uec-surface border border-uec-borderLight rounded-lg text-white placeholder-slate-500 focus:outline-none focus:border-uec-red resize-none"
           />
         </div>
 
-        <div className="flex items-center justify-end gap-3 pt-3 border-t border-[#1F2937]">
+        <div className="flex items-center justify-end gap-3 pt-3 border-t border-uec-border">
           <Button
             type="button"
             variant="outline"
@@ -131,7 +131,7 @@ export function RequestRejectionModal({
             variant="danger"
             size="sm"
             disabled={isPending || !reason.trim()}
-            className="flex items-center gap-1.5 bg-rose-600 hover:bg-rose-700 text-white"
+            className="flex items-center gap-1.5 bg-rose-600 hover:bg-rose-700 text-on-accent"
           >
             {isPending ? (
               <>

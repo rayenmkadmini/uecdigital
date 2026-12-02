@@ -427,7 +427,7 @@ export function CalendarView({ initialItems, members, userRole }: CalendarViewPr
                 placeholder="Rechercher par titre de publication..."
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                className="w-full bg-[#111827] text-xs text-white placeholder-slate-500 rounded-lg pl-9 pr-3 py-2 border border-[#1F2937] focus:border-uec-blue focus:outline-none"
+                className="w-full bg-uec-surface text-xs text-white placeholder-slate-500 rounded-lg pl-9 pr-3 py-2 border border-uec-border focus:border-uec-blue focus:outline-none"
               />
             </div>
 
@@ -435,7 +435,7 @@ export function CalendarView({ initialItems, members, userRole }: CalendarViewPr
             <select
               value={platformFilter}
               onChange={(e) => setPlatformFilter(e.target.value)}
-              className="bg-[#111827] text-xs text-white rounded-lg px-3 py-2 border border-[#1F2937] focus:border-uec-blue focus:outline-none"
+              className="bg-uec-surface text-xs text-white rounded-lg px-3 py-2 border border-uec-border focus:border-uec-blue focus:outline-none"
             >
               <option value="ALL">Toutes plateformes</option>
               <option value="INSTAGRAM">Instagram</option>
@@ -452,7 +452,7 @@ export function CalendarView({ initialItems, members, userRole }: CalendarViewPr
             <select
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value)}
-              className="bg-[#111827] text-xs text-white rounded-lg px-3 py-2 border border-[#1F2937] focus:border-uec-blue focus:outline-none"
+              className="bg-uec-surface text-xs text-white rounded-lg px-3 py-2 border border-uec-border focus:border-uec-blue focus:outline-none"
             >
               <option value="ALL">Tous les statuts</option>
               <option value="IDEA">Idée</option>
@@ -471,7 +471,7 @@ export function CalendarView({ initialItems, members, userRole }: CalendarViewPr
               onClick={() => setActiveTab("list")}
               className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors ${
                 activeTab === "list"
-                  ? "bg-uec-red text-white"
+                  ? "bg-uec-red text-on-accent"
                   : "bg-slate-800 text-slate-400 hover:text-white"
               }`}
             >
@@ -481,7 +481,7 @@ export function CalendarView({ initialItems, members, userRole }: CalendarViewPr
               onClick={() => setActiveTab("grid")}
               className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors ${
                 activeTab === "grid"
-                  ? "bg-uec-red text-white"
+                  ? "bg-uec-red text-on-accent"
                   : "bg-slate-800 text-slate-400 hover:text-white"
               }`}
             >
@@ -502,7 +502,7 @@ export function CalendarView({ initialItems, members, userRole }: CalendarViewPr
         </Card>
       ) : activeTab === "list" ? (
         <Card>
-          <div className="divide-y divide-[#1F2937]">
+          <div className="divide-y divide-uec-border">
             {filteredItems.map((item) => {
               const platformStyle = PLATFORM_COLORS[item.platform] || PLATFORM_COLORS.OTHER;
               const statusCfg = STATUS_CONFIG[item.status] || STATUS_CONFIG.IDEA;
@@ -608,7 +608,7 @@ export function CalendarView({ initialItems, members, userRole }: CalendarViewPr
                           handleQuickStatusChange(item.id, e.target.value as CalendarWorkflowStatus)
                         }
                         disabled={isPending}
-                        className="bg-[#111827] text-xs text-slate-300 border border-[#1F2937] rounded-lg px-2 py-1.5 focus:border-uec-blue focus:outline-none"
+                        className="bg-uec-surface text-xs text-slate-300 border border-uec-border rounded-lg px-2 py-1.5 focus:border-uec-blue focus:outline-none"
                       >
                         <option value="IDEA">Idée</option>
                         <option value="DRAFT">Brouillon</option>
@@ -676,7 +676,7 @@ export function CalendarView({ initialItems, members, userRole }: CalendarViewPr
                   {item.description && (
                     <p className="text-xs text-slate-400 line-clamp-2">{item.description}</p>
                   )}
-                  <div className="space-y-1 text-[11px] text-slate-400 border-t border-[#1F2937] pt-2">
+                  <div className="space-y-1 text-[11px] text-slate-400 border-t border-uec-border pt-2">
                     <div className="flex items-center justify-between">
                       <span className="flex items-center gap-1 text-uec-cyan">
                         <Clock size={12} />
@@ -748,7 +748,7 @@ export function CalendarView({ initialItems, members, userRole }: CalendarViewPr
           aria-modal="true"
           className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto animate-in fade-in duration-200"
         >
-          <div className="bg-[#0e0e12] border border-white/10 rounded-2xl w-full max-w-lg shadow-2xl shadow-black/90 p-6 relative">
+          <div className="bg-uec-bg border border-white/10 rounded-2xl w-full max-w-lg shadow-2xl shadow-black/90 p-6 relative">
             <button
               onClick={() => setIsCreateOpen(false)}
               className="absolute top-4 right-4 rtl:right-auto rtl:left-4 text-slate-400 hover:text-white p-1 rounded-lg hover:bg-white/5 transition-colors"
@@ -785,7 +785,7 @@ export function CalendarView({ initialItems, members, userRole }: CalendarViewPr
                     onChange={(e) =>
                       setFormData({ ...formData, platform: e.target.value as ContentPlatform })
                     }
-                    className="w-full bg-[#111827] text-xs text-white rounded-lg px-3 py-2 border border-[#1F2937] focus:border-uec-blue focus:outline-none"
+                    className="w-full bg-uec-surface text-xs text-white rounded-lg px-3 py-2 border border-uec-border focus:border-uec-blue focus:outline-none"
                   >
                     <option value="INSTAGRAM">Instagram</option>
                     <option value="FACEBOOK">Facebook</option>
@@ -807,7 +807,7 @@ export function CalendarView({ initialItems, members, userRole }: CalendarViewPr
                     onChange={(e) =>
                       setFormData({ ...formData, content_type: e.target.value as ContentType })
                     }
-                    className="w-full bg-[#111827] text-xs text-white rounded-lg px-3 py-2 border border-[#1F2937] focus:border-uec-blue focus:outline-none"
+                    className="w-full bg-uec-surface text-xs text-white rounded-lg px-3 py-2 border border-uec-border focus:border-uec-blue focus:outline-none"
                   >
                     <option value="POST">Post Visuel</option>
                     <option value="REEL">Reel / Vidéo Courte</option>
@@ -839,7 +839,7 @@ export function CalendarView({ initialItems, members, userRole }: CalendarViewPr
                   <select
                     value={formData.designer_id}
                     onChange={(e) => setFormData({ ...formData, designer_id: e.target.value })}
-                    className="w-full bg-[#111827] text-xs text-white rounded-lg px-3 py-2 border border-[#1F2937] focus:border-uec-blue focus:outline-none"
+                    className="w-full bg-uec-surface text-xs text-white rounded-lg px-3 py-2 border border-uec-border focus:border-uec-blue focus:outline-none"
                   >
                     <option value="">Aucun assigné</option>
                     {members.map((m) => (
@@ -857,7 +857,7 @@ export function CalendarView({ initialItems, members, userRole }: CalendarViewPr
                   <select
                     value={formData.writer_id}
                     onChange={(e) => setFormData({ ...formData, writer_id: e.target.value })}
-                    className="w-full bg-[#111827] text-xs text-white rounded-lg px-3 py-2 border border-[#1F2937] focus:border-uec-blue focus:outline-none"
+                    className="w-full bg-uec-surface text-xs text-white rounded-lg px-3 py-2 border border-uec-border focus:border-uec-blue focus:outline-none"
                   >
                     <option value="">Aucun assigné</option>
                     {members.map((m) => (
@@ -878,7 +878,7 @@ export function CalendarView({ initialItems, members, userRole }: CalendarViewPr
                   value={formData.description}
                   onChange={(e) => setFormData({ ...formData, description: e.target.value })}
                   placeholder="Objectif, texte d'accompagnement, hashtags prévus..."
-                  className="w-full bg-[#111827] text-xs text-white placeholder-slate-500 rounded-lg p-3 border border-[#1F2937] focus:border-uec-blue focus:outline-none"
+                  className="w-full bg-uec-surface text-xs text-white placeholder-slate-500 rounded-lg p-3 border border-uec-border focus:border-uec-blue focus:outline-none"
                 />
               </div>
 
@@ -907,7 +907,7 @@ export function CalendarView({ initialItems, members, userRole }: CalendarViewPr
           aria-modal="true"
           className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto animate-in fade-in duration-200"
         >
-          <div className="bg-[#0e0e12] border border-white/10 rounded-2xl w-full max-w-lg shadow-2xl shadow-black/90 p-6 relative text-white">
+          <div className="bg-uec-bg border border-white/10 rounded-2xl w-full max-w-lg shadow-2xl shadow-black/90 p-6 relative text-white">
             <button
               onClick={() => {
                 setIsEditOpen(false);
@@ -950,7 +950,7 @@ export function CalendarView({ initialItems, members, userRole }: CalendarViewPr
                         platform: e.target.value as ContentPlatform,
                       })
                     }
-                    className="w-full bg-[#111827] text-xs text-white rounded-lg px-3 py-2 border border-[#1F2937] focus:border-uec-blue focus:outline-none"
+                    className="w-full bg-uec-surface text-xs text-white rounded-lg px-3 py-2 border border-uec-border focus:border-uec-blue focus:outline-none"
                   >
                     <option value="INSTAGRAM">Instagram</option>
                     <option value="FACEBOOK">Facebook</option>
@@ -975,7 +975,7 @@ export function CalendarView({ initialItems, members, userRole }: CalendarViewPr
                         content_type: e.target.value as ContentType,
                       })
                     }
-                    className="w-full bg-[#111827] text-xs text-white rounded-lg px-3 py-2 border border-[#1F2937] focus:border-uec-blue focus:outline-none"
+                    className="w-full bg-uec-surface text-xs text-white rounded-lg px-3 py-2 border border-uec-border focus:border-uec-blue focus:outline-none"
                   >
                     <option value="POST">Post Visuel</option>
                     <option value="REEL">Reel / Vidéo Courte</option>
@@ -1014,7 +1014,7 @@ export function CalendarView({ initialItems, members, userRole }: CalendarViewPr
                         status: e.target.value as CalendarWorkflowStatus,
                       })
                     }
-                    className="w-full bg-[#111827] text-xs text-white rounded-lg px-3 py-2 border border-[#1F2937] focus:border-uec-blue focus:outline-none"
+                    className="w-full bg-uec-surface text-xs text-white rounded-lg px-3 py-2 border border-uec-border focus:border-uec-blue focus:outline-none"
                   >
                     <option value="IDEA">Idée</option>
                     <option value="DRAFT">Brouillon</option>
@@ -1038,7 +1038,7 @@ export function CalendarView({ initialItems, members, userRole }: CalendarViewPr
                     onChange={(e) =>
                       setEditFormData({ ...editFormData, designer_id: e.target.value })
                     }
-                    className="w-full bg-[#111827] text-xs text-white rounded-lg px-3 py-2 border border-[#1F2937] focus:border-uec-blue focus:outline-none"
+                    className="w-full bg-uec-surface text-xs text-white rounded-lg px-3 py-2 border border-uec-border focus:border-uec-blue focus:outline-none"
                   >
                     <option value="">Aucun assigné</option>
                     {members.map((m) => (
@@ -1058,7 +1058,7 @@ export function CalendarView({ initialItems, members, userRole }: CalendarViewPr
                     onChange={(e) =>
                       setEditFormData({ ...editFormData, writer_id: e.target.value })
                     }
-                    className="w-full bg-[#111827] text-xs text-white rounded-lg px-3 py-2 border border-[#1F2937] focus:border-uec-blue focus:outline-none"
+                    className="w-full bg-uec-surface text-xs text-white rounded-lg px-3 py-2 border border-uec-border focus:border-uec-blue focus:outline-none"
                   >
                     <option value="">Aucun assigné</option>
                     {members.map((m) => (
@@ -1094,7 +1094,7 @@ export function CalendarView({ initialItems, members, userRole }: CalendarViewPr
                   onChange={(e) =>
                     setEditFormData({ ...editFormData, description: e.target.value })
                   }
-                  className="w-full bg-[#111827] text-xs text-white placeholder-slate-500 rounded-lg p-3 border border-[#1F2937] focus:border-uec-blue focus:outline-none"
+                  className="w-full bg-uec-surface text-xs text-white placeholder-slate-500 rounded-lg p-3 border border-uec-border focus:border-uec-blue focus:outline-none"
                 />
               </div>
 
@@ -1147,7 +1147,7 @@ export function CalendarView({ initialItems, members, userRole }: CalendarViewPr
           aria-modal="true"
           className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto animate-in fade-in duration-200"
         >
-          <div className="bg-[#0e0e12] border border-cyan-500/40 rounded-2xl w-full max-w-md shadow-2xl shadow-black/90 p-6 relative text-white">
+          <div className="bg-uec-bg border border-cyan-500/40 rounded-2xl w-full max-w-md shadow-2xl shadow-black/90 p-6 relative text-white">
             <button
               onClick={() => {
                 setIsPublishOpen(false);
@@ -1170,7 +1170,7 @@ export function CalendarView({ initialItems, members, userRole }: CalendarViewPr
               </div>
             </div>
 
-            <div className="p-3 rounded-lg bg-[#111827] border border-[#1F2937] text-xs space-y-1 mb-4">
+            <div className="p-3 rounded-lg bg-uec-surface border border-uec-border text-xs space-y-1 mb-4">
               <p className="font-semibold text-white">{publishingItem.title}</p>
               <div className="flex items-center gap-2 text-slate-400 text-[11px]">
                 <span>{t("calendarModal.platformLabel").replace(" *", "")} : <strong className="text-slate-200">{publishingItem.platform}</strong></span>
@@ -1214,7 +1214,7 @@ export function CalendarView({ initialItems, members, userRole }: CalendarViewPr
                   size="sm"
                   isLoading={isPending}
                   disabled={isPending}
-                  className="bg-emerald-600 hover:bg-emerald-500 text-white border-emerald-500/50"
+                  className="bg-emerald-600 hover:bg-emerald-500 text-on-accent border-emerald-500/50"
                 >
                   <CheckCircle2 size={14} className="mr-1 rtl:mr-0 rtl:ml-1" />
                   {t("calendarModal.submitPublish")}

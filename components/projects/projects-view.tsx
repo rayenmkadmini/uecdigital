@@ -125,7 +125,7 @@ export function ProjectsView({
             variant="primary"
             size="sm"
             onClick={handleOpenCreate}
-            className="bg-uec-red hover:bg-uec-red/90 text-white"
+            className="bg-uec-red hover:bg-uec-red/90 text-on-accent"
           >
             <Plus size={15} className="mr-1.5" />
             Nouveau Projet
@@ -159,13 +159,13 @@ export function ProjectsView({
         </div>
 
         {/* Status filters */}
-        <div className="flex items-center gap-1.5 bg-[#111827] border border-[#1F2937] p-1 rounded-lg overflow-x-auto">
+        <div className="flex items-center gap-1.5 bg-uec-surface border border-uec-border p-1 rounded-lg overflow-x-auto">
           {["ALL", "PLANNING", "ACTIVE", "IN_REVIEW", "COMPLETED", "ON_HOLD"].map((st) => (
             <button
               key={st}
               onClick={() => setStatusFilter(st)}
               className={`px-3 py-1.5 text-xs font-semibold rounded-md whitespace-nowrap transition-colors ${
-                statusFilter === st ? "bg-uec-red text-white" : "text-slate-400 hover:text-white"
+                statusFilter === st ? "bg-uec-red text-on-accent" : "text-slate-400 hover:text-white"
               }`}
             >
               {st === "ALL" ? "Tous" : st}
@@ -177,7 +177,7 @@ export function ProjectsView({
         <select
           value={deptFilter}
           onChange={(e) => setDeptFilter(e.target.value)}
-          className="bg-[#111827] border border-[#1F2937] text-slate-200 text-xs rounded-lg px-3 py-1.5 focus:outline-none focus:border-uec-red"
+          className="bg-uec-surface border border-uec-border text-slate-200 text-xs rounded-lg px-3 py-1.5 focus:outline-none focus:border-uec-red"
         >
           <option value="ALL">Tous les pôles</option>
           {departments.map((d) => (
@@ -282,7 +282,7 @@ export function ProjectsView({
                     <span className="text-slate-400">Avancement</span>
                     <span className="text-white font-mono font-semibold">{proj.progress}%</span>
                   </div>
-                  <div className="w-full bg-slate-800 rounded-full h-2 overflow-hidden border border-[#27354F]">
+                  <div className="w-full bg-slate-800 rounded-full h-2 overflow-hidden border border-uec-borderLight">
                     <div
                       className="bg-uec-red h-2 rounded-full transition-all duration-300"
                       style={{ width: `${Math.min(100, Math.max(0, proj.progress))}%` }}
@@ -291,7 +291,7 @@ export function ProjectsView({
                 </div>
 
                 {/* Metrics */}
-                <div className="grid grid-cols-2 gap-2 pt-2 border-t border-[#1F2937] text-xs">
+                <div className="grid grid-cols-2 gap-2 pt-2 border-t border-uec-border text-xs">
                   <div className="flex items-center gap-1.5 text-slate-400">
                     <CheckSquare size={13} className="text-uec-cyan" />
                     <span>
@@ -310,7 +310,7 @@ export function ProjectsView({
                   </div>
                 </div>
 
-                <div className="flex items-center justify-between pt-2 border-t border-[#1F2937] text-[11px] text-slate-400">
+                <div className="flex items-center justify-between pt-2 border-t border-uec-border text-[11px] text-slate-400">
                   <span className="flex items-center gap-1">
                     <Clock size={12} />
                     {proj.deadline

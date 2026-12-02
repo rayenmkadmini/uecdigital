@@ -163,7 +163,7 @@ export function AnalyticsView({ data, userRole }: AnalyticsViewProps) {
               </div>
             </div>
 
-            <div className="pt-3 border-t border-[#1F2937] flex items-center justify-between text-xs text-slate-400">
+            <div className="pt-3 border-t border-uec-border flex items-center justify-between text-xs text-slate-400">
               <span>Équipements en prêt :</span>
               <span className="text-white font-bold">
                 {equipment.loaned} / {equipment.total} ({equipment.available} libres)
@@ -184,7 +184,7 @@ export function AnalyticsView({ data, userRole }: AnalyticsViewProps) {
             {departments.map((dept) => (
               <div
                 key={dept.id}
-                className="p-3 rounded-xl bg-[#0B1020]/60 border border-[#1F2937] space-y-2"
+                className="p-3 rounded-xl bg-uec-bg/60 border border-uec-border space-y-2"
               >
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
@@ -241,7 +241,7 @@ export function AnalyticsView({ data, userRole }: AnalyticsViewProps) {
               Aucun événement d'activité consigné pour le moment.
             </div>
           ) : (
-            <div className="divide-y divide-[#1F2937] text-xs">
+            <div className="divide-y divide-uec-border text-xs">
               {recentActivity.map((log) => {
                 const actionCfg = ACTION_LABELS[log.action] || {
                   label: log.action,

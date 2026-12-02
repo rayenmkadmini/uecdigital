@@ -3,434 +3,472 @@
 import { z } from "zod";
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
-import { requireProfile, AuthorizationError } from "@/lib/auth/rbac";
-import type { MeetingStatus } from "@/lib/data/meetings";
+import {
+  assertActionProfile,
+  AuthorizationError,
+  canManageDepartment,
+  isExecutiveRole,
+  type AuthenticatedUserContext,
+} from "@/lib/auth/rbac";
+import { fail, invalid, ok, type ActionResponse } from "@/lib/action-utils";
+import type { TablesUpdate } from "@/types/database";
 
-const UuidSchema = z.string().uuid("ID de réunion invalide");
+const uuid = z.string().uuid("Identifiant invalide");
 
-const MeetingCreateSchema = z.object({
-  title: z.string().min(3, "L'intitulé doit comporter au moins 3 caractères").max(150),
-  description: z.string().optional().nullable(),
-  department_id: z.string().uuid().optional().nullable(),
-  scheduled_at: z.string().min(1, "La date et l'heure de réunion sont requises"),
-  duration_min: z.number().min(15).max(360).default(60),
-  location: z.string().optional().nullable(),
-  meeting_link: z.string().url().optional().nullable().or(z.literal("")),
-  agenda: z.array(z.string()).default([]),
-  attendee_ids: z.array(z.string().uuid()).default([]),
+const MeetingSchema = z.object({
+  title: z.string().trim().min(3, "Titre trop court").max(200),
+  description: z.string().trim().max(4000).optional().nullable(),
+  department_id: uuid.optional().nullable().or(z.literal("")).transform((v) => v || null),
+  scheduled_at: z.string().datetime({ offset: true, message: "Date invalide" }),
+  duration_min: z.coerce.number().int().min(5).max(600),
+  location: z.string().trim().max(200).optional().nullable(),
+  meeting_link: z.string().trim().url("Lien invalide").max(500).optional().nullable().or(z.literal("")).transform((v) => v || null),
+  agenda: z.array(z.string().trim().min(1).max(300)).max(30).default([]),
+  objectives: z.string().trim().max(2000).optional().nullable(),
+  participant_ids: z.array(uuid).max(100).default([]),
 });
 
-const MeetingStatusEnum = z.enum(["SCHEDULED", "IN_PROGRESS", "COMPLETED", "CANCELLED"]);
-
-const MeetingMinutesSchema = z.object({
-  content: z.string().min(10, "Le contenu du PV doit comporter au moins 10 caractères"),
-  decisions: z.array(z.string()).default([]),
-  action_items: z
-    .array(
-      z.object({
-        text: z.string().min(1),
-        assignee: z.string().optional(),
-        due_date: z.string().optional(),
-      })
-    )
-    .default([]),
-});
-
-const RsvpStatusEnum = z.enum(["INVITED", "ACCEPTED", "DECLINED", "TENTATIVE"]);
-
-export interface ActionResponse<T = any> {
-  success: boolean;
-  message: string;
-  data?: T;
-  errors?: Record<string, string[]>;
+function revalidateMeeting(id?: string) {
+  revalidatePath("/dashboard/meetings");
+  if (id) revalidatePath(`/dashboard/meetings/${id}`);
+  revalidatePath("/dashboard");
 }
 
-export async function createMeetingAction(rawInput: unknown): Promise<ActionResponse> {
+function canCreateIn(ctx: AuthenticatedUserContext, departmentId: string | null) {
+  if (isExecutiveRole(ctx.profile.role)) return true;
+  return Boolean(departmentId && ctx.managedDepartmentIds.includes(departmentId));
+}
+
+async function loadMeeting(supabase: Awaited<ReturnType<typeof createClient>>, id: string) {
+  const { data } = await supabase
+    .from("meetings")
+    .select("id, title, department_id, status, created_by, scheduled_at, duration_min")
+    .eq("id", id)
+    .maybeSingle();
+  if (!data) throw new AuthorizationError("Réunion introuvable ou accès refusé.", 404);
+  return data;
+}
+
+function assertManage(ctx: AuthenticatedUserContext, meeting: { department_id: string | null }) {
+  if (isExecutiveRole(ctx.profile.role)) return;
+  if (meeting.department_id && canManageDepartment(ctx, meeting.department_id)) return;
+  throw new AuthorizationError("Seuls l'organisateur du département ou la direction peuvent gérer cette réunion.");
+}
+
+export async function createMeetingAction(raw: unknown): Promise<ActionResponse<{ id: string }>> {
   try {
-    const { user, profile } = await requireProfile();
-
-    const parseResult = MeetingCreateSchema.safeParse(rawInput);
-    if (!parseResult.success) {
-      return {
-        success: false,
-        message: "Validation échouée pour la réunion",
-        errors: parseResult.error.flatten().fieldErrors,
-      };
+    const ctx = await assertActionProfile();
+    const parsed = MeetingSchema.safeParse(raw);
+    if (!parsed.success) return invalid(parsed.error.flatten().fieldErrors, "Réunion invalide");
+    const d = parsed.data;
+    if (!canCreateIn(ctx, d.department_id)) {
+      throw new AuthorizationError("Vous ne pouvez planifier des réunions que pour votre département.");
     }
 
-    const data = parseResult.data;
     const supabase = await createClient();
-
-    const { data: meeting, error: meetErr } = await (supabase.from("meetings") as any)
+    const { data: meeting, error } = await supabase
+      .from("meetings")
       .insert({
-        title: data.title,
-        description: data.description || null,
-        department_id: data.department_id || null,
-        scheduled_at: new Date(data.scheduled_at).toISOString(),
-        duration_min: data.duration_min,
-        location: data.location || null,
-        meeting_link: data.meeting_link || null,
-        agenda: data.agenda,
+        title: d.title,
+        description: d.description || null,
+        department_id: d.department_id,
+        scheduled_at: d.scheduled_at,
+        duration_min: d.duration_min,
+        location: d.location || null,
+        meeting_link: d.meeting_link,
+        agenda: d.agenda,
+        objectives: d.objectives || null,
         status: "SCHEDULED",
-        created_by: user.id,
+        created_by: ctx.user.id,
       })
-      .select("id, title, scheduled_at")
+      .select("id")
       .single();
+    if (error || !meeting) throw error ?? new Error("Création impossible");
 
-    if (meetErr || !meeting) {
-      console.error("Supabase insert meetings error:", meetErr);
-      return { success: false, message: `Erreur lors de la création: ${meetErr?.message}` };
+    const ids = Array.from(new Set([ctx.user.id, ...d.participant_ids]));
+    const { error: aErr } = await supabase.from("meeting_attendees").insert(
+      ids.map((user_id) => ({ meeting_id: meeting.id, user_id, status: user_id === ctx.user.id ? "ACCEPTED" : "INVITED" }))
+    );
+    if (aErr) throw aErr;
+
+    revalidateMeeting(meeting.id);
+    return ok("Réunion planifiée, les participants sont notifiés.", meeting);
+  } catch (err) {
+    return fail(err, "Planification impossible.");
+  }
+}
+
+export async function updateMeetingAction(id: string, raw: unknown): Promise<ActionResponse> {
+  try {
+    const meetingId = uuid.parse(id);
+    const ctx = await assertActionProfile();
+    const parsed = MeetingSchema.safeParse(raw);
+    if (!parsed.success) return invalid(parsed.error.flatten().fieldErrors, "Réunion invalide");
+    const d = parsed.data;
+    const supabase = await createClient();
+    const current = await loadMeeting(supabase, meetingId);
+    assertManage(ctx, current);
+    if (!canCreateIn(ctx, d.department_id)) throw new AuthorizationError("Département non autorisé.");
+
+    const { error } = await supabase
+      .from("meetings")
+      .update({
+        title: d.title,
+        description: d.description || null,
+        department_id: d.department_id,
+        scheduled_at: d.scheduled_at,
+        duration_min: d.duration_min,
+        location: d.location || null,
+        meeting_link: d.meeting_link,
+        agenda: d.agenda,
+        objectives: d.objectives || null,
+      })
+      .eq("id", meetingId);
+    if (error) throw error;
+
+    // Sync participants (new ones get invited and notified)
+    const { data: existing } = await supabase.from("meeting_attendees").select("user_id").eq("meeting_id", meetingId);
+    const have = new Set((existing || []).map((a) => a.user_id));
+    const want = new Set([...d.participant_ids, ctx.user.id]);
+    const toAdd = [...want].filter((u) => !have.has(u));
+    const toRemove = [...have].filter((u) => !want.has(u));
+    if (toAdd.length) {
+      await supabase.from("meeting_attendees").insert(toAdd.map((user_id) => ({ meeting_id: meetingId, user_id, status: "INVITED" })));
+    }
+    if (toRemove.length) {
+      await supabase.from("meeting_attendees").delete().eq("meeting_id", meetingId).in("user_id", toRemove);
     }
 
-    // Insert attendees
-    if (data.attendee_ids.length > 0) {
-      const attendeePayloads = data.attendee_ids.map((uid) => ({
-        meeting_id: meeting.id,
-        user_id: uid,
-        status: uid === user.id ? "ACCEPTED" : "INVITED",
-      }));
-      await (supabase.from("meeting_attendees") as any).insert(attendeePayloads);
-
-      // Notify invited attendees (except creator)
-      const notifyRows = data.attendee_ids
-        .filter((uid) => uid !== user.id)
-        .map((uid) => ({
-          user_id: uid,
-          title: "Convocation à une réunion",
-          message: `Vous êtes convoqué à la réunion "${meeting.title}" le ${new Date(meeting.scheduled_at).toLocaleDateString("fr-FR")}.`,
-          type: "MEETING",
-          link: `/dashboard/meetings`,
-        }));
-
-      if (notifyRows.length > 0) {
-        await (supabase.from("notifications") as any).insert(notifyRows);
-      }
-    }
-
-    // Audit log
-    await (supabase.from("activity_logs") as any).insert({
-      actor_id: user.id,
-      action: "CREATE_MEETING",
-      entity_type: "meetings",
-      entity_id: meeting.id,
-      details: { title: meeting.title, attendeesCount: data.attendee_ids.length, scheduled_at: meeting.scheduled_at },
-    });
-
-    revalidatePath("/dashboard/meetings");
-    revalidatePath("/dashboard");
-
-    return {
-      success: true,
-      message: "Réunion planifiée et convocations enregistrées",
-      data: meeting,
-    };
-  } catch (err: any) {
-    if (err instanceof AuthorizationError) {
-      return { success: false, message: err.message };
-    }
-    return { success: false, message: err.message || "Erreur interne" };
+    revalidateMeeting(meetingId);
+    return ok("Réunion mise à jour.");
+  } catch (err) {
+    return fail(err, "Mise à jour impossible.");
   }
 }
 
 export async function updateMeetingStatusAction(
-  meetingId: string,
-  newStatus: MeetingStatus
+  id: string,
+  status: "SCHEDULED" | "IN_PROGRESS" | "COMPLETED" | "CANCELLED"
 ): Promise<ActionResponse> {
   try {
-    const validId = UuidSchema.safeParse(meetingId);
-    if (!validId.success) {
-      return { success: false, message: "ID de réunion invalide" };
-    }
-
-    const validStatus = MeetingStatusEnum.safeParse(newStatus);
-    if (!validStatus.success) {
-      return { success: false, message: "Statut de réunion invalide" };
-    }
-
-    const { user, profile, department } = await requireProfile();
+    const meetingId = uuid.parse(id);
+    const value = z.enum(["SCHEDULED", "IN_PROGRESS", "COMPLETED", "CANCELLED"]).parse(status);
+    const ctx = await assertActionProfile();
     const supabase = await createClient();
+    const meeting = await loadMeeting(supabase, meetingId);
+    assertManage(ctx, meeting);
+    const { error } = await supabase.from("meetings").update({ status: value }).eq("id", meetingId);
+    if (error) throw error;
 
-    const { data: meeting, error: fetchErr } = await (supabase.from("meetings") as any)
-      .select("id, title, department_id, created_by")
-      .eq("id", validId.data)
+    // When a meeting completes, confirmed participants not marked are considered present
+    if (value === "COMPLETED") {
+      await supabase
+        .from("meeting_attendees")
+        .update({ status: "ATTENDED" })
+        .eq("meeting_id", meetingId)
+        .eq("status", "ACCEPTED");
+    }
+    revalidateMeeting(meetingId);
+    const labels = { SCHEDULED: "replanifiée", IN_PROGRESS: "démarrée", COMPLETED: "terminée", CANCELLED: "annulée" };
+    return ok(`Réunion ${labels[value]}.`);
+  } catch (err) {
+    return fail(err);
+  }
+}
+
+export async function deleteMeetingAction(id: string): Promise<ActionResponse> {
+  try {
+    const meetingId = uuid.parse(id);
+    const ctx = await assertActionProfile();
+    const supabase = await createClient();
+    const meeting = await loadMeeting(supabase, meetingId);
+    assertManage(ctx, meeting);
+    const { error } = await supabase.from("meetings").delete().eq("id", meetingId);
+    if (error) throw error;
+    revalidateMeeting();
+    return ok("Réunion supprimée.");
+  } catch (err) {
+    return fail(err, "Suppression impossible.");
+  }
+}
+
+/** RSVP of the current user. */
+export async function rsvpMeetingAction(id: string, status: "ACCEPTED" | "DECLINED" | "TENTATIVE"): Promise<ActionResponse> {
+  try {
+    const meetingId = uuid.parse(id);
+    const value = z.enum(["ACCEPTED", "DECLINED", "TENTATIVE"]).parse(status);
+    const ctx = await assertActionProfile();
+    const supabase = await createClient();
+    const { data, error } = await supabase
+      .from("meeting_attendees")
+      .update({ status: value })
+      .eq("meeting_id", meetingId)
+      .eq("user_id", ctx.user.id)
+      .select("id");
+    if (error) throw error;
+    if (!data?.length) {
+      const { error: insErr } = await supabase
+        .from("meeting_attendees")
+        .insert({ meeting_id: meetingId, user_id: ctx.user.id, status: value });
+      if (insErr) throw insErr;
+    }
+    revalidateMeeting(meetingId);
+    return ok(value === "ACCEPTED" ? "Présence confirmée." : value === "DECLINED" ? "Invitation déclinée." : "Réponse enregistrée.");
+  } catch (err) {
+    return fail(err);
+  }
+}
+
+/** Attendance sheet (organizer). */
+export async function markAttendanceAction(
+  id: string,
+  updates: { user_id: string; status: "ATTENDED" | "ABSENT" | "EXCUSED" }[]
+): Promise<ActionResponse> {
+  try {
+    const meetingId = uuid.parse(id);
+    const rows = z
+      .array(z.object({ user_id: uuid, status: z.enum(["ATTENDED", "ABSENT", "EXCUSED"]) }))
+      .max(200)
+      .parse(updates);
+    const ctx = await assertActionProfile();
+    const supabase = await createClient();
+    const meeting = await loadMeeting(supabase, meetingId);
+    assertManage(ctx, meeting);
+    for (const r of rows) {
+      const { error } = await supabase
+        .from("meeting_attendees")
+        .update({ status: r.status })
+        .eq("meeting_id", meetingId)
+        .eq("user_id", r.user_id);
+      if (error) throw error;
+    }
+    revalidateMeeting(meetingId);
+    return ok("Feuille de présence enregistrée.");
+  } catch (err) {
+    return fail(err);
+  }
+}
+
+/** Minutes (compte rendu). */
+export async function saveMinutesAction(id: string, content: string): Promise<ActionResponse> {
+  try {
+    const meetingId = uuid.parse(id);
+    const text = z.string().trim().min(3, "Compte rendu trop court").max(20000).parse(content);
+    const ctx = await assertActionProfile();
+    const supabase = await createClient();
+    const meeting = await loadMeeting(supabase, meetingId);
+    assertManage(ctx, meeting);
+    const { error } = await supabase
+      .from("meeting_minutes")
+      .upsert({ meeting_id: meetingId, recorded_by: ctx.user.id, content: text }, { onConflict: "meeting_id" });
+    if (error) throw error;
+    revalidateMeeting(meetingId);
+    return ok("Compte rendu enregistré.");
+  } catch (err) {
+    return fail(err, "Enregistrement impossible.");
+  }
+}
+
+const DecisionSchema = z.object({
+  content: z.string().trim().min(2, "Décision trop courte").max(2000),
+  responsible_id: uuid.optional().nullable().or(z.literal("")).transform((v) => v || null),
+  due_date: z
+    .string()
+    .regex(/^\d{4}-\d{2}-\d{2}$/)
+    .optional()
+    .nullable()
+    .or(z.literal(""))
+    .transform((v) => v || null),
+});
+
+export async function addDecisionAction(meetingId: string, raw: unknown): Promise<ActionResponse<{ id: string }>> {
+  try {
+    const id = uuid.parse(meetingId);
+    const parsed = DecisionSchema.safeParse(raw);
+    if (!parsed.success) return invalid(parsed.error.flatten().fieldErrors, "Décision invalide");
+    const ctx = await assertActionProfile();
+    const supabase = await createClient();
+    const meeting = await loadMeeting(supabase, id);
+    assertManage(ctx, meeting);
+    const { data, error } = await supabase
+      .from("meeting_decisions")
+      .insert({ meeting_id: id, ...parsed.data, created_by: ctx.user.id })
+      .select("id")
       .single();
+    if (error || !data) throw error ?? new Error("Ajout impossible");
+    revalidateMeeting(id);
+    return ok("Décision ajoutée.", data);
+  } catch (err) {
+    return fail(err);
+  }
+}
 
-    if (fetchErr || !meeting) {
-      return { success: false, message: "Réunion introuvable" };
-    }
+export async function updateDecisionAction(
+  decisionId: string,
+  raw: { status?: string; responsible_id?: string | null; due_date?: string | null; content?: string }
+): Promise<ActionResponse> {
+  try {
+    const id = uuid.parse(decisionId);
+    const patch = DecisionSchema.partial()
+      .extend({ status: z.enum(["PENDING", "IN_PROGRESS", "DONE", "CANCELLED"]).optional() })
+      .parse(raw);
+    await assertActionProfile();
+    const supabase = await createClient();
+    const { data, error } = await supabase
+      .from("meeting_decisions")
+      .update(Object.fromEntries(Object.entries(patch).filter(([, v]) => v !== undefined)) as TablesUpdate<"meeting_decisions">)
+      .eq("id", id)
+      .select("meeting_id");
+    if (error) throw error;
+    if (!data?.length) throw new AuthorizationError("Décision introuvable ou non autorisée.");
+    revalidateMeeting(data[0].meeting_id);
+    return ok("Décision mise à jour.");
+  } catch (err) {
+    return fail(err);
+  }
+}
 
-    const isSuperAdmin = profile.role === "SUPER_ADMIN";
-    const isDeptCoord = profile.role === "COORDINATOR" && department?.id === meeting.department_id;
-    const isCreator = meeting.created_by === user.id;
+export async function deleteDecisionAction(decisionId: string): Promise<ActionResponse> {
+  try {
+    const id = uuid.parse(decisionId);
+    await assertActionProfile();
+    const supabase = await createClient();
+    const { data, error } = await supabase.from("meeting_decisions").delete().eq("id", id).select("meeting_id");
+    if (error) throw error;
+    if (!data?.length) throw new AuthorizationError("Suppression non autorisée.");
+    revalidateMeeting(data[0].meeting_id);
+    return ok("Décision supprimée.");
+  } catch (err) {
+    return fail(err);
+  }
+}
 
-    if (!isSuperAdmin && !isDeptCoord && !isCreator) {
-      throw new AuthorizationError("FORBIDDEN: Vous n'avez pas l'autorisation de modifier le statut de cette réunion.");
-    }
-
-    const { data: updated, error } = await (supabase.from("meetings") as any)
-      .update({
-        status: validStatus.data,
-        updated_at: new Date().toISOString(),
+/**
+ * Meeting assistant: turns decisions into tasks (one per decision), assigned to the
+ * decision owner, due on the decision due date, linked back to the decision.
+ */
+export async function generateTasksFromDecisionsAction(
+  meetingId: string,
+  decisionIds: string[],
+  options: { priority?: "LOW" | "MEDIUM" | "HIGH" | "CRITICAL"; complexity?: number } = {}
+): Promise<ActionResponse<{ created: number }>> {
+  try {
+    const id = uuid.parse(meetingId);
+    const ids = z.array(uuid).min(1, "Sélectionnez au moins une décision").max(50).parse(decisionIds);
+    const opts = z
+      .object({
+        priority: z.enum(["LOW", "MEDIUM", "HIGH", "CRITICAL"]).default("MEDIUM"),
+        complexity: z.coerce.number().int().min(1).max(5).default(2),
       })
-      .eq("id", validId.data)
-      .select("id, title, status")
-      .single();
-
-    if (error || !updated) {
-      return { success: false, message: `Erreur: ${error?.message}` };
-    }
-
-    // Audit log
-    await (supabase.from("activity_logs") as any).insert({
-      actor_id: user.id,
-      action: "UPDATE_MEETING_STATUS",
-      entity_type: "meetings",
-      entity_id: validId.data,
-      details: { title: meeting.title, newStatus: validStatus.data },
-    });
-
-    revalidatePath("/dashboard/meetings");
-    revalidatePath("/dashboard");
-
-    return {
-      success: true,
-      message: `Statut de la réunion : ${validStatus.data}`,
-      data: updated,
-    };
-  } catch (err: any) {
-    if (err instanceof AuthorizationError) {
-      return { success: false, message: err.message };
-    }
-    return { success: false, message: err.message || "Erreur interne" };
-  }
-}
-
-export async function saveMeetingMinutesAction(
-  meetingId: string,
-  rawInput: unknown
-): Promise<ActionResponse> {
-  try {
-    const validId = UuidSchema.safeParse(meetingId);
-    if (!validId.success) {
-      return { success: false, message: "ID de réunion invalide" };
-    }
-
-    const { user, profile, department } = await requireProfile();
-
-    const parseResult = MeetingMinutesSchema.safeParse(rawInput);
-    if (!parseResult.success) {
-      return {
-        success: false,
-        message: "Erreur de validation du PV",
-        errors: parseResult.error.flatten().fieldErrors,
-      };
-    }
-
-    const data = parseResult.data;
+      .parse(options);
+    const ctx = await assertActionProfile();
     const supabase = await createClient();
+    const meeting = await loadMeeting(supabase, id);
+    assertManage(ctx, meeting);
 
-    const { data: meeting, error: fetchErr } = await (supabase.from("meetings") as any)
-      .select("id, title, department_id, created_by")
-      .eq("id", validId.data)
-      .single();
+    const { data: decisions, error } = await supabase
+      .from("meeting_decisions")
+      .select("id, content, responsible_id, due_date, task_id")
+      .eq("meeting_id", id)
+      .in("id", ids);
+    if (error) throw error;
 
-    if (fetchErr || !meeting) {
-      return { success: false, message: "Réunion introuvable" };
-    }
+    let created = 0;
+    for (const d of decisions || []) {
+      if (d.task_id) continue;
+      // Department: the meeting's, otherwise the owner's first department
+      let departmentId = meeting.department_id;
+      if (!departmentId && d.responsible_id) {
+        const { data: dm } = await supabase
+          .from("department_members")
+          .select("department_id")
+          .eq("user_id", d.responsible_id)
+          .limit(1)
+          .maybeSingle();
+        departmentId = dm?.department_id ?? null;
+      }
+      if (!departmentId) continue;
+      if (!canManageDepartment(ctx, departmentId)) continue;
 
-    const isSuperAdmin = profile.role === "SUPER_ADMIN";
-    const isDeptCoord = profile.role === "COORDINATOR" && department?.id === meeting.department_id;
-    const isCreator = meeting.created_by === user.id;
-
-    if (!isSuperAdmin && !isDeptCoord && !isCreator) {
-      throw new AuthorizationError("FORBIDDEN: Vous n'avez pas l'autorisation d'enregistrer le PV de cette réunion.");
-    }
-
-    // Check if minutes already exist
-    const { data: existing } = await (supabase.from("meeting_minutes") as any)
-      .select("id")
-      .eq("meeting_id", validId.data)
-      .maybeSingle();
-
-    if (existing) {
-      await (supabase.from("meeting_minutes") as any)
-        .update({
-          content: data.content,
-          decisions: data.decisions,
-          action_items: data.action_items,
-          updated_at: new Date().toISOString(),
+      const deadline = d.due_date ? new Date(`${d.due_date}T18:00:00`).toISOString() : null;
+      const { data: dept } = await supabase.from("departments").select("coordinator_id").eq("id", departmentId).maybeSingle();
+      const { data: task, error: tErr } = await supabase
+        .from("tasks")
+        .insert({
+          department_id: departmentId,
+          title: d.content.length > 180 ? `${d.content.slice(0, 177)}…` : d.content,
+          description: `Tâche générée depuis la réunion « ${meeting.title} ».\n\nDécision : ${d.content}`,
+          priority: opts.priority,
+          complexity: opts.complexity,
+          status: "TODO",
+          deadline,
+          created_by: ctx.user.id,
+          coordinator_id: dept?.coordinator_id ?? null,
+          meeting_decision_id: d.id,
         })
-        .eq("id", existing.id);
-    } else {
-      await (supabase.from("meeting_minutes") as any).insert({
-        meeting_id: validId.data,
-        recorded_by: user.id,
-        content: data.content,
-        decisions: data.decisions,
-        action_items: data.action_items,
-      });
+        .select("id")
+        .single();
+      if (tErr || !task) throw tErr ?? new Error("Création impossible");
+      if (d.responsible_id) {
+        await supabase.from("task_assignees").insert({ task_id: task.id, user_id: d.responsible_id });
+      }
+      await supabase.from("meeting_decisions").update({ task_id: task.id, status: "IN_PROGRESS" }).eq("id", d.id);
+      created++;
     }
 
-    // Mark meeting as completed if was scheduled or in progress
-    await (supabase.from("meetings") as any)
-      .update({ status: "COMPLETED", updated_at: new Date().toISOString() })
-      .eq("id", validId.data);
-
-    // Audit log
-    await (supabase.from("activity_logs") as any).insert({
-      actor_id: user.id,
-      action: "SAVE_MEETING_MINUTES",
-      entity_type: "meeting_minutes",
-      entity_id: validId.data,
-      details: { title: meeting.title, decisionsCount: data.decisions.length, actionItemsCount: data.action_items.length },
-    });
-
-    revalidatePath("/dashboard/meetings");
-    revalidatePath("/dashboard");
-
-    return {
-      success: true,
-      message: "Procès-verbal de réunion (PV) enregistré avec succès",
-    };
-  } catch (err: any) {
-    if (err instanceof AuthorizationError) {
-      return { success: false, message: err.message };
-    }
-    return { success: false, message: err.message || "Erreur interne" };
+    revalidateMeeting(id);
+    revalidatePath("/dashboard/tasks");
+    return ok(created ? `${created} tâche(s) générée(s) et attribuée(s).` : "Aucune nouvelle tâche à générer.", { created });
+  } catch (err) {
+    return fail(err, "Génération des tâches impossible.");
   }
 }
 
-/**
- * Server Action: RSVP to a Meeting
- */
-export async function rsvpMeetingAction(
-  meetingId: string,
-  status: "ACCEPTED" | "DECLINED" | "TENTATIVE"
-): Promise<ActionResponse> {
-  try {
-    const validId = UuidSchema.safeParse(meetingId);
-    if (!validId.success) {
-      return { success: false, message: "ID de réunion invalide" };
-    }
-
-    const validStatus = RsvpStatusEnum.safeParse(status);
-    if (!validStatus.success) {
-      return { success: false, message: "Réponse RSVP invalide" };
-    }
-
-    const { user, profile } = await requireProfile();
-    const supabase = await createClient();
-
-    const { data: meeting, error: meetErr } = await (supabase.from("meetings") as any)
-      .select("id, title")
-      .eq("id", validId.data)
-      .single();
-
-    if (meetErr || !meeting) {
-      return { success: false, message: "Réunion introuvable" };
-    }
-
-    const { data: existing } = await (supabase.from("meeting_attendees") as any)
-      .select("id")
-      .eq("meeting_id", validId.data)
-      .eq("user_id", user.id)
-      .maybeSingle();
-
-    if (existing) {
-      await (supabase.from("meeting_attendees") as any)
-        .update({ status: validStatus.data })
-        .eq("id", existing.id);
-    } else {
-      await (supabase.from("meeting_attendees") as any).insert({
-        meeting_id: validId.data,
-        user_id: user.id,
-        status: validStatus.data,
-      });
-    }
-
-    // Audit log
-    await (supabase.from("activity_logs") as any).insert({
-      actor_id: user.id,
-      action: "MEETING_RSVP",
-      entity_type: "meetings",
-      entity_id: validId.data,
-      details: { meetingTitle: meeting.title, status: validStatus.data },
-    });
-
-    revalidatePath("/dashboard/meetings");
-    revalidatePath("/dashboard");
-
-    return {
-      success: true,
-      message: `Votre présence a été mise à jour : ${validStatus.data}`,
-    };
-  } catch (err: any) {
-    return { success: false, message: err.message || "Erreur lors de la mise à jour RSVP." };
-  }
+export interface ConflictItem {
+  user_id: string;
+  full_name: string;
+  conflict_type: "MEETING" | "DEADLINE";
+  label: string;
+  starts_at: string;
 }
 
-/**
- * Server Action: Delete Meeting
- */
-export async function deleteMeetingAction(meetingId: string): Promise<ActionResponse> {
+/** Smart planning: overlapping meetings / critical deadlines for the participants. */
+export async function checkMeetingConflictsAction(input: {
+  participant_ids: string[];
+  scheduled_at: string;
+  duration_min: number;
+  exclude_meeting_id?: string | null;
+}): Promise<ActionResponse<ConflictItem[]>> {
   try {
-    const validId = UuidSchema.safeParse(meetingId);
-    if (!validId.success) {
-      return { success: false, message: "ID de réunion invalide" };
-    }
-
-    const { user, profile, department } = await requireProfile();
+    const p = z
+      .object({
+        participant_ids: z.array(uuid).max(100),
+        scheduled_at: z.string().datetime({ offset: true }),
+        duration_min: z.coerce.number().int().min(5).max(600),
+        exclude_meeting_id: uuid.nullable().optional(),
+      })
+      .parse(input);
+    if (!p.participant_ids.length) return ok("", []);
+    await assertActionProfile();
     const supabase = await createClient();
-
-    const { data: meeting, error: fetchErr } = await (supabase.from("meetings") as any)
-      .select("id, title, department_id, created_by")
-      .eq("id", validId.data)
-      .single();
-
-    if (fetchErr || !meeting) {
-      return { success: false, message: "Réunion introuvable" };
-    }
-
-    const isSuperAdmin = profile.role === "SUPER_ADMIN";
-    const isDeptCoord = profile.role === "COORDINATOR" && department?.id === meeting.department_id;
-    const isCreator = meeting.created_by === user.id;
-
-    if (!isSuperAdmin && !isDeptCoord && !isCreator) {
-      throw new AuthorizationError("FORBIDDEN: Vous n'avez pas l'autorisation d'annuler/supprimer cette réunion.");
-    }
-
-    // Delete attendees and minutes first
-    await (supabase.from("meeting_attendees") as any).delete().eq("meeting_id", validId.data);
-    await (supabase.from("meeting_minutes") as any).delete().eq("meeting_id", validId.data);
-
-    const { error: delErr } = await (supabase.from("meetings") as any)
-      .delete()
-      .eq("id", validId.data);
-
-    if (delErr) {
-      return { success: false, message: `Erreur: ${delErr.message}` };
-    }
-
-    // Audit log
-    await (supabase.from("activity_logs") as any).insert({
-      actor_id: user.id,
-      action: "DELETE_MEETING",
-      entity_type: "meetings",
-      entity_id: validId.data,
-      details: { title: meeting.title },
+    const { data, error } = await supabase.rpc("get_meeting_conflicts", {
+      p_user_ids: p.participant_ids,
+      p_start: p.scheduled_at,
+      p_duration_min: p.duration_min,
+      p_exclude_meeting: p.exclude_meeting_id ?? undefined,
     });
-
-    revalidatePath("/dashboard/meetings");
-    revalidatePath("/dashboard");
-
-    return {
-      success: true,
-      message: `Réunion "${meeting.title}" supprimée avec succès.`,
-    };
-  } catch (err: any) {
-    if (err instanceof AuthorizationError) {
-      return { success: false, message: err.message };
-    }
-    return { success: false, message: err.message || "Erreur interne" };
+    if (error) throw error;
+    return ok(
+      "",
+      (data || []).map((c) => ({
+        user_id: c.user_id ?? "",
+        full_name: c.full_name ?? "",
+        conflict_type: (c.conflict_type as "MEETING" | "DEADLINE") ?? "MEETING",
+        label: c.label ?? "",
+        starts_at: c.starts_at ?? "",
+      }))
+    );
+  } catch (err) {
+    return fail(err, "Vérification des conflits impossible.");
   }
 }

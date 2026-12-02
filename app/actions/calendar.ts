@@ -3,7 +3,7 @@
 import { z } from "zod";
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
-import { requireProfile, AuthorizationError } from "@/lib/auth/rbac";
+import { requireProfile, AuthorizationError, isLeadershipRole } from "@/lib/auth/rbac";
 import {
   type CalendarWorkflowStatus,
   type ContentPlatform,
@@ -249,7 +249,7 @@ export async function deleteCalendarItemAction(itemId: string): Promise<ActionRe
     }
 
     // Only SUPER_ADMIN, COORDINATOR, or the creator can delete
-    const isAuthorized = profile.role === "SUPER_ADMIN" || profile.role === "COORDINATOR" || item.created_by === user.id;
+    const isAuthorized = isLeadershipRole(profile.role) || item.created_by === user.id;
     if (!isAuthorized) {
       throw new AuthorizationError("FORBIDDEN: Vous n'avez pas l'autorisation de supprimer cet élément.");
     }

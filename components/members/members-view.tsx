@@ -1,6 +1,8 @@
 "use client";
 
 import React, { useState, useTransition } from "react";
+import Link from "next/link";
+import { roleMeta } from "@/lib/labels";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -239,16 +241,16 @@ export function MembersView({
         </div>
 
         {/* Role Filters */}
-        <div className="flex items-center gap-1.5 bg-[#111827] border border-[#1F2937] p-1 rounded-lg overflow-x-auto">
-          {["ALL", "SUPER_ADMIN", "COORDINATOR", "MEMBER"].map((r) => (
+        <div className="flex items-center gap-1.5 bg-uec-surface border border-uec-border p-1 rounded-lg overflow-x-auto">
+          {["ALL", "SUPER_ADMIN", "MANAGER", "COORDINATOR", "MEMBER"].map((r) => (
             <button
               key={r}
               onClick={() => setRoleFilter(r)}
               className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-colors whitespace-nowrap ${
-                roleFilter === r ? "bg-uec-red text-white" : "text-slate-400 hover:text-white"
+                roleFilter === r ? "bg-uec-red text-on-accent" : "text-slate-400 hover:text-white"
               }`}
             >
-              {r === "ALL" ? "Tous Rôles" : r.replace("_", " ")}
+              {r === "ALL" ? "Tous les rôles" : roleMeta(r).label}
             </button>
           ))}
         </div>
@@ -257,7 +259,7 @@ export function MembersView({
         <select
           value={deptFilter}
           onChange={(e) => setDeptFilter(e.target.value)}
-          className="bg-[#111827] border border-[#1F2937] text-slate-200 text-xs rounded-lg px-3 py-1.5 focus:outline-none focus:border-uec-red"
+          className="bg-uec-surface border border-uec-border text-slate-200 text-xs rounded-lg px-3 py-1.5 focus:outline-none focus:border-uec-red"
         >
           <option value="ALL">Tous les pôles</option>
           <option value="NONE">Sans pôle assigné</option>
@@ -281,28 +283,21 @@ export function MembersView({
       ) : (
         <Card>
           <CardContent className="p-0">
-            <div className="divide-y divide-[#1F2937]">
+            <div className="divide-y divide-uec-border">
               {filtered.map((member) => (
                 <div
                   key={member.id}
                   className="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:bg-slate-900/40 transition-colors"
                 >
                   <div className="flex items-center gap-3.5">
-                    <Avatar name={member.full_name || member.email} size="md" />
+                    <Avatar name={member.full_name || member.email} src={member.avatar_url} size="md" />
                     <div>
                       <div className="flex items-center gap-2">
-                        <span className="text-sm font-bold text-white">{member.full_name || "Utilisateur"}</span>
-                        <Badge
-                          variant={
-                            member.role === "SUPER_ADMIN"
-                              ? "superAdmin"
-                              : member.role === "COORDINATOR"
-                              ? "coordinator"
-                              : "member"
-                          }
-                          size="sm"
-                        >
-                          {member.role.replace("_", " ")}
+                        <Link href={`/dashboard/users/${member.id}`} className="text-sm font-bold text-white hover:text-uec-red">
+                          {member.full_name || "Utilisateur"}
+                        </Link>
+                        <Badge variant={roleMeta(member.role).variant} size="sm">
+                          {roleMeta(member.role).label}
                         </Badge>
                         <span
                           className={`h-2 w-2 rounded-full ${
@@ -368,7 +363,7 @@ export function MembersView({
       {/* Modal for Super Admin member management */}
       {selectedMember && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md animate-in fade-in duration-150">
-          <div className="bg-[#0e0e12] border border-white/10 rounded-2xl max-w-md w-full p-6 shadow-2xl shadow-black/90 relative">
+          <div className="bg-uec-bg border border-white/10 rounded-2xl max-w-md w-full p-6 shadow-2xl shadow-black/90 relative">
             <button
               onClick={closeModal}
               className="absolute top-4 right-4 rtl:right-auto rtl:left-4 p-1 rounded-lg text-slate-400 hover:text-white hover:bg-white/5 transition-colors focus:outline-none focus:ring-2 focus:ring-uec-blue"
@@ -377,7 +372,7 @@ export function MembersView({
               <X size={18} />
             </button>
 
-            <div className="flex items-center gap-3 pb-4 border-b border-[#1F2937]">
+            <div className="flex items-center gap-3 pb-4 border-b border-uec-border">
               <Avatar name={selectedMember.full_name} size="md" />
               <div>
                 <h3 className="text-base font-bold text-white">{selectedMember.full_name}</h3>
@@ -408,18 +403,19 @@ export function MembersView({
                   <select
                     value={targetRole}
                     onChange={(e) => setTargetRole(e.target.value as UserRole)}
-                    className="flex-1 bg-[#172033] border border-[#27354F] text-white text-xs rounded-lg px-3 py-2 focus:border-uec-red focus:outline-none"
+                    className="flex-1 bg-uec-elevated border border-uec-borderLight text-white text-xs rounded-lg px-3 py-2 focus:border-uec-red focus:outline-none"
                   >
-                    <option value="MEMBER">MEMBER (Membre de production)</option>
-                    <option value="COORDINATOR">COORDINATOR (Coordinateur de pôle)</option>
-                    <option value="SUPER_ADMIN">SUPER_ADMIN (Directeur Digital)</option>
+                    <option value="MEMBER">Collaborateur</option>
+                    <option value="COORDINATOR">Chef de département</option>
+                    <option value="MANAGER">Manager général</option>
+                    <option value="SUPER_ADMIN">Super Admin</option>
                   </select>
                   <Button
                     variant="primary"
                     size="sm"
                     disabled={isPending || targetRole === selectedMember.role}
                     onClick={handleUpdateRole}
-                    className="bg-uec-red hover:bg-uec-red/90 text-white"
+                    className="bg-uec-red hover:bg-uec-red/90 text-on-accent"
                   >
                     Changer
                   </Button>
@@ -435,7 +431,7 @@ export function MembersView({
                   <select
                     value={targetDeptId}
                     onChange={(e) => setTargetDeptId(e.target.value)}
-                    className="flex-1 bg-[#172033] border border-[#27354F] text-white text-xs rounded-lg px-3 py-2 focus:border-uec-red focus:outline-none"
+                    className="flex-1 bg-uec-elevated border border-uec-borderLight text-white text-xs rounded-lg px-3 py-2 focus:border-uec-red focus:outline-none"
                   >
                     <option value="">Sélectionner un pôle...</option>
                     {departments.map((d) => (
@@ -472,7 +468,7 @@ export function MembersView({
               )}
             </div>
 
-            <div className="mt-6 pt-4 border-t border-[#1F2937] flex justify-end">
+            <div className="mt-6 pt-4 border-t border-uec-border flex justify-end">
               <Button variant="ghost" size="sm" onClick={closeModal}>
                 Fermer
               </Button>
