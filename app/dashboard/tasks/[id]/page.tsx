@@ -7,8 +7,15 @@ import { TaskDetail } from "@/components/tasks/task-detail";
 
 export const dynamic = "force-dynamic";
 
-export default async function TaskDetailPage({ params }: { params: Promise<{ id: string }> }) {
+export default async function TaskDetailPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ id: string }>;
+  searchParams: Promise<{ deliver?: string }>;
+}) {
   const { id } = await params;
+  const { deliver } = await searchParams;
   if (!z.string().uuid().safeParse(id).success) notFound();
 
   const ctx = await requireProfile();
@@ -31,6 +38,7 @@ export default async function TaskDetailPage({ params }: { params: Promise<{ id:
       canManage={canManageDepartment(ctx, detail.task.department_id)}
       isExecutive={executive}
       manageableDepartmentIds={executive ? departments.map((d) => d.id) : ctx.managedDepartmentIds}
+      openDeliverable={deliver === "1"}
     />
   );
 }

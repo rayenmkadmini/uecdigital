@@ -123,9 +123,13 @@ export function TaskFormModal({
 
   const deptProjects = projects.filter((p) => p.department_id === form.department_id || p.id === form.project_id);
   const deptPeople = useMemo(() => {
+    // Department members first, then the staff (tasks handed out by the administration), then everybody else
     const inDept = people.filter((p) => p.department_ids.includes(form.department_id));
-    const others = people.filter((p) => !p.department_ids.includes(form.department_id) && p.role !== "SUPER_ADMIN");
-    return [...inDept, ...others];
+    const staff = people.filter((p) => !p.department_ids.includes(form.department_id) && p.role === "STAFF");
+    const others = people.filter(
+      (p) => !p.department_ids.includes(form.department_id) && p.role !== "SUPER_ADMIN" && p.role !== "STAFF"
+    );
+    return [...inDept, ...staff, ...others];
   }, [people, form.department_id]);
 
   const submit = (e: React.FormEvent) => {

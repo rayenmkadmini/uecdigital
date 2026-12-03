@@ -30,6 +30,7 @@ import {
   TrendingUp,
   FileStack,
   History,
+  Award,
   type LucideIcon,
 } from "lucide-react";
 
@@ -59,11 +60,16 @@ export function AppSidebar({
 
   const isExecutive = role === "SUPER_ADMIN" || role === "MANAGER";
   const isLeader = isExecutive || role === "COORDINATOR";
+  const isStaff = role === "STAFF";
 
   const sections: { title: string; items: NavItem[] }[] = [
     {
       title: t("sections.general"),
-      items: [{ title: t("nav.dashboard"), href: "/dashboard", icon: LayoutDashboard }],
+      items: [
+        { title: t("nav.dashboard"), href: "/dashboard", icon: LayoutDashboard },
+        // Everybody but the executives is evaluated: quick access to one's own evaluation
+        { title: t("nav.evaluation"), href: "/dashboard/evaluation", icon: Award, visible: Boolean(role) && !isExecutive },
+      ],
     },
     {
       title: t("sections.work"),
@@ -80,7 +86,7 @@ export function AppSidebar({
       items: [
         { title: t("nav.departments"), href: "/dashboard/departments", icon: Building2 },
         { title: t("nav.users"), href: "/dashboard/users", icon: Users },
-        { title: t("nav.performance"), href: "/dashboard/performance", icon: TrendingUp },
+        { title: t("nav.performance"), href: "/dashboard/performance", icon: TrendingUp, visible: !isStaff },
         { title: t("nav.announcements"), href: "/dashboard/announcements", icon: Megaphone },
       ],
     },

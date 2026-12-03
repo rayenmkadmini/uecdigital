@@ -318,7 +318,7 @@ BEGIN
   PERFORM test.login('manager@demo.uec.tn');
   SELECT count(*) INTO n FROM public.get_team_performance(current_date - 30, current_date);
   RESET ROLE;
-  SELECT count(*) INTO n_members FROM public.profiles WHERE is_active AND role IN ('MEMBER', 'COORDINATOR');
+  SELECT count(*) INTO n_members FROM public.profiles WHERE is_active AND role IN ('MEMBER', 'COORDINATOR', 'STAFF');
   ASSERT n = n_members, format('manager sees every collaborator performance (%s/%s)', n, n_members);
 
   PERFORM test.login('manager@demo.uec.tn');
@@ -449,6 +449,63 @@ BEGIN
   ASSERT (SELECT role FROM public.profiles WHERE id = v) = 'MEMBER', 'super admin manages roles';
   RESET ROLE;
   INSERT INTO test.results VALUES ('8. profile governance', true, NULL);
+END $$;
+
+-- ---------------------------------------------------------------- 9 --------
+-- STAFF: receives tasks from the administration, updates progress, sees own evaluation
+DO $$
+DECLARE ok boolean; v uuid; n int; t uuid; other uuid;
+BEGIN
+  v := test.login('staff@demo.uec.tn');
+  SELECT count(*) INTO n FROM public.tasks;
+  ASSERT n = 6, format('staff sees only his 6 tasks (got %s)', n);
+  ASSERT NOT EXISTS (SELECT 1 FROM public.tasks t WHERE NOT EXISTS (
+    SELECT 1 FROM public.task_assignees ta WHERE ta.task_id = t.id AND ta.user_id = v)), 'staff only sees assigned tasks';
+
+  SELECT id INTO t FROM public.tasks WHERE status = 'IN_PROGRESS' ORDER BY progress LIMIT 1;
+  UPDATE public.tasks SET progress = 60 WHERE id = t;
+  ASSERT (SELECT progress FROM public.tasks WHERE id = t) = 60, 'staff updates progress';
+  ok := false;
+  BEGIN UPDATE public.tasks SET title = 'Hack' WHERE id = t;
+  EXCEPTION WHEN others THEN ok := true; END;
+  ASSERT ok, 'staff cannot redefine a task';
+  ok := false;
+  BEGIN UPDATE public.tasks SET status = 'APPROVED' WHERE id = t;
+  EXCEPTION WHEN others THEN ok := true; END;
+  ASSERT ok, 'staff cannot approve his own task';
+
+  SELECT count(*) INTO n FROM public.evaluations;
+  ASSERT n >= 1 AND NOT EXISTS (SELECT 1 FROM public.evaluations WHERE user_id <> v), 'staff sees only his evaluations';
+  SELECT count(*) INTO n FROM public.get_team_performance((date_trunc('month', now()) - interval '1 month')::date, current_date);
+  ASSERT n = 1, format('staff metrics limited to himself (got %s)', n);
+
+  SELECT id INTO other FROM public.profiles WHERE email = 'yassine.hamdi@demo.uec.tn';
+  ok := false;
+  BEGIN
+    INSERT INTO public.evaluations (user_id, evaluator_id, period_type, period_start, period_end, quality_score)
+    VALUES (other, v, 'WEEKLY', current_date - 7, current_date - 1, 5);
+  EXCEPTION WHEN others THEN ok := true; END;
+  ASSERT ok, 'staff cannot evaluate others';
+
+  other := test.login('manager@demo.uec.tn');
+  INSERT INTO public.evaluations (user_id, evaluator_id, period_type, period_start, period_end, quality_score)
+  VALUES (v, other, 'WEEKLY', current_date - 7, current_date - 1, 4);
+  ASSERT EXISTS (SELECT 1 FROM public.evaluations WHERE user_id = v AND period_type = 'WEEKLY'), 'manager evaluates staff';
+  ASSERT EXISTS (
+    SELECT 1 FROM public.suggest_assignees((SELECT id FROM public.departments WHERE code = 'MEDIA'), '{}', NULL, 2, 20)
+    WHERE user_id = v
+  ), 'executives get staff in smart assignment';
+
+  PERFORM test.login('superadmin@demo.uec.tn');
+  UPDATE public.profiles SET role = 'MEMBER' WHERE id = v;
+  UPDATE public.profiles SET role = 'STAFF' WHERE id = v;
+  ASSERT (SELECT role FROM public.profiles WHERE id = v) = 'STAFF', 'super admin assigns the STAFF role';
+  ok := false;
+  BEGIN UPDATE public.profiles SET role = 'INTERN' WHERE id = v;
+  EXCEPTION WHEN others THEN ok := true; END;
+  ASSERT ok, 'unknown roles are rejected';
+  RESET ROLE;
+  INSERT INTO test.results VALUES ('9. staff role', true, NULL);
 END $$;
 
 \pset tuples_only off

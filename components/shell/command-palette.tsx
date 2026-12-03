@@ -25,6 +25,7 @@ import {
   Settings,
   CornerDownLeft,
   TrendingUp,
+  Award,
   FileStack,
   History,
   CheckSquare,
@@ -81,7 +82,8 @@ export function CommandPalette({ isOpen, onClose }: CommandPaletteProps) {
       { id: "p-requests", title: t("nav.requests"), href: "/dashboard/requests", icon: Inbox, group: "Navigation", keywords: "demandes" },
       { id: "p-depts", title: t("nav.departments"), href: "/dashboard/departments", icon: Building2, group: "Navigation", keywords: "departements poles redaction design media" },
       { id: "p-users", title: t("nav.users"), href: "/dashboard/users", icon: Users, group: "Navigation", keywords: "equipe membres profils" },
-      { id: "p-perf", title: t("nav.performance"), href: "/dashboard/performance", icon: TrendingUp, group: "Navigation", keywords: "performances evaluations statistiques" },
+      { id: "p-perf", title: t("nav.performance"), href: "/dashboard/performance", icon: TrendingUp, group: "Navigation", keywords: "performances evaluations statistiques", visible: role !== "STAFF" },
+      { id: "p-eval", title: t("nav.evaluation"), href: "/dashboard/evaluation", icon: Award, group: "Navigation", keywords: "mon evaluation score note avis responsable", visible: Boolean(role) && !isExecutive },
       { id: "p-ann", title: t("nav.announcements"), href: "/dashboard/announcements", icon: Megaphone, group: "Navigation", keywords: "annonces" },
       { id: "p-docs", title: t("nav.documents"), href: "/dashboard/documents", icon: FileStack, group: "Navigation", keywords: "documents fichiers drive partage" },
       { id: "p-media", title: t("nav.media"), href: "/dashboard/media", icon: FolderArchive, group: "Navigation", keywords: "media photos videos" },
@@ -96,7 +98,7 @@ export function CommandPalette({ isOpen, onClose }: CommandPaletteProps) {
       .filter((e) => e.visible !== false)
       .filter((e) => !q || e.title.toLowerCase().includes(q) || e.keywords.includes(q))
       .map(({ keywords: _k, visible: _v, ...e }) => e);
-  }, [query, t, isExecutive, isLeader]);
+  }, [query, t, isExecutive, isLeader, role]);
 
   useEffect(() => {
     if (!isOpen) return;

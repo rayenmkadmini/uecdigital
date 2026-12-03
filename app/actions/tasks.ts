@@ -277,23 +277,55 @@ export async function updateTaskStatusAction(taskId: string, newStatus: TaskStat
   }
 }
 
-/** Report progress (assignee or head). */
-export async function updateTaskProgressAction(taskId: string, progress: number): Promise<ActionResponse> {
+const ProgressNoteSchema = z
+  .string()
+  .trim()
+  .max(1000, "Note trop longue (1 000 caractères maximum)")
+  .optional()
+  .nullable()
+  .transform((v) => (v ? v : null));
+
+/**
+ * Report progress (assignee or head). An optional note is published as a task
+ * comment, so the person who handed out the task (and the head) are notified.
+ */
+export async function updateTaskProgressAction(
+  taskId: string,
+  progress: number,
+  note?: string | null
+): Promise<ActionResponse<{ progress: number; status: string }>> {
   try {
     const id = uuid.parse(taskId);
     const value = z.coerce.number().int().min(0).max(100).parse(progress);
+    const parsedNote = ProgressNoteSchema.safeParse(note);
+    if (!parsedNote.success) return invalid({ note: parsedNote.error.issues.map((i) => i.message) }, "Note invalide");
     const ctx = await assertActionProfile();
     const supabase = await createClient();
     const task = await loadTask(supabase, id);
     if (!canManageDepartment(ctx, task.department_id) && !(await isAssignee(supabase, id, ctx.user.id))) {
       throw new AuthorizationError("Vous n'êtes pas assigné(e) à cette tâche.");
     }
+    if (!["BACKLOG", "TODO", "IN_PROGRESS", "REVISION_REQUIRED"].includes(task.status)) {
+      throw new AuthorizationError("L'avancement ne peut plus être modifié : la tâche est en validation ou clôturée.");
+    }
     const patch: { progress: number; status?: string } = { progress: value };
     if (value > 0 && (task.status === "TODO" || task.status === "BACKLOG")) patch.status = "IN_PROGRESS";
     const { error } = await supabase.from("tasks").update(patch).eq("id", id);
     if (error) throw error;
+
+    if (parsedNote.data) {
+      const { error: cErr } = await supabase
+        .from("task_comments")
+        .insert({ task_id: id, user_id: ctx.user.id, content: `📈 Avancement ${value} % — ${parsedNote.data}`, mentions: [] });
+      if (cErr) throw cErr;
+    }
+
     revalidateTaskViews(id);
-    return ok(`Avancement : ${value} %`);
+    revalidatePath("/dashboard/evaluation");
+    return ok(
+      value === 100 ? "Avancement : 100 % — pensez à envoyer le livrable en validation." : `Avancement : ${value} %`,
+      { progress: value, status: patch.status ?? task.status }
+    );
   } catch (err) {
     return fail(err, "Mise à jour de l'avancement impossible.");
   }

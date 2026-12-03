@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { requireProfile, assertActionSuperAdmin, AuthorizationError, isExecutiveRole } from "@/lib/auth/rbac";
 import type { UserRole } from "@/lib/auth/rbac";
+import { roleMeta } from "@/lib/labels";
 
 export interface MemberActionResponse<T = any> {
   success: boolean;
@@ -14,7 +15,7 @@ export interface MemberActionResponse<T = any> {
 }
 
 const UuidSchema = z.string().uuid("Identifiant UUID invalide");
-const RoleSchema = z.enum(["SUPER_ADMIN", "MANAGER", "COORDINATOR", "MEMBER"]);
+const RoleSchema = z.enum(["SUPER_ADMIN", "MANAGER", "COORDINATOR", "MEMBER", "STAFF"]);
 
 /**
  * Server Action: Assign a member to a department
@@ -216,15 +217,18 @@ export async function updateMemberRoleAction(
     await (supabase.from("notifications") as any).insert({
       user_id: validUser.data,
       title: "Changement de rôle",
-      message: `Votre rôle a été mis à jour : ${({ SUPER_ADMIN: "Super Admin", MANAGER: "Manager général", COORDINATOR: "Chef de département", MEMBER: "Collaborateur" } as Record<string, string>)[validRole.data]}.`,
+      message:
+        validRole.data === "STAFF"
+          ? "Votre rôle a été mis à jour : Staff. Vous recevez désormais vos tâches directement de l'administration et suivez votre évaluation dans « Mon évaluation »."
+          : `Votre rôle a été mis à jour : ${roleMeta(validRole.data).label}.`,
       type: "SYSTEM",
-      link: `/dashboard`,
+      link: validRole.data === "STAFF" ? `/dashboard/evaluation` : `/dashboard`,
     });
 
     revalidatePath("/dashboard/users");
     revalidatePath("/dashboard");
 
-    return { success: true, message: `Rôle mis à jour (${validRole.data}) avec succès.` };
+    return { success: true, message: `Rôle mis à jour : ${roleMeta(validRole.data).label}.` };
   } catch (err: any) {
     return { success: false, message: err.message };
   }

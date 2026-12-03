@@ -33,7 +33,8 @@
     "documents": "الوثائق",
     "activity": "سجل النشاط",
     "notifications": "الإشعارات",
-    "board": "كانبان"
+    "board": "كانبان",
+    "evaluation": "تقييمي"
   },
   "sections": {
     "general": "عام",
@@ -305,6 +306,7 @@
     "meetings": "الاجتماعات",
     "approvals": "المصادقة",
     "documents": "الوثائق",
+    "evaluation": "التقييم",
     "menu": "القائمة"
   }
 }
