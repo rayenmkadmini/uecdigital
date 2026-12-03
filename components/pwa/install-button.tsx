@@ -56,6 +56,7 @@ function guideSteps(platform: InstallPlatform, browser: InstallBrowser): { title
         { icon: browser === "samsung" ? <MenuIcon size={16} /> : <MoreVertical size={16} />, text: <>Ouvrez le menu <b>{browser === "samsung" ? "≡" : "⋮"}</b> du navigateur</> },
         { icon: <Smartphone size={16} />, text: <>Touchez <b>« Installer l&apos;application »</b> (ou « Ajouter à l&apos;écran d&apos;accueil »)</> },
         { icon: <CheckCircle2 size={16} />, text: <>Confirmez : l&apos;icône UEC apparaît et l&apos;app s&apos;ouvre en plein écran</> },
+        { icon: <Smartphone size={16} />, text: <>Déjà une icône UEC Digital avec le petit logo Chrome ? Supprimez-la (appui long → <b>Supprimer</b>), puis recommencez</> },
       ],
     };
   }
