@@ -2,7 +2,7 @@
 -- UEC DIGITAL MANAGER — REALISTIC DEMO DATA (local / staging ONLY)
 -- ----------------------------------------------------------------------------
 -- Departments : Rédaction, Design, Media, Administration
--- 15 demo accounts — password for every account:  Demo@2026!
+-- 16 demo accounts — password for every account:  Demo@2026!
 --
 --   superadmin@demo.uec.tn        Super Admin
 --   manager@demo.uec.tn           Manager général
@@ -10,6 +10,7 @@
 --   design.chef@demo.uec.tn       Chef de département Design
 --   media.chef@demo.uec.tn        Chef de département Media
 --   admin.chef@demo.uec.tn        Chef de département Administration
+--   staff@demo.uec.tn             Staff (reçoit ses tâches de l'administration)
 --   + 9 collaborateurs  (prenom.nom@demo.uec.tn)
 --
 -- All dates are relative to now() so the dashboards always look "live".
@@ -93,7 +94,8 @@ INSERT INTO demo_people VALUES
  (12, 'a0000000-0000-4000-8000-000000000012', 'lina.mejri@demo.uec.tn',     'Lina Mejri',         'MEMBER',      'MEDIA',     'Photographe',                        '{photographie,lightroom,couverture événement}', 25),
  (13, 'a0000000-0000-4000-8000-000000000013', 'fares.ayari@demo.uec.tn',    'Farès Ayari',        'MEMBER',      'MEDIA',     'Vidéaste & monteur',                 '{vidéo,montage,premiere pro}', 25),
  (14, 'a0000000-0000-4000-8000-000000000014', 'rim.belhadj@demo.uec.tn',    'Rim Belhadj',        'MEMBER',      'MEDIA',     'Community manager',                  '{publication,réseaux sociaux,planning}', 20),
- (15, 'a0000000-0000-4000-8000-000000000015', 'admin.chef@demo.uec.tn',     'Mohamed Jlassi',     'COORDINATOR', 'ADMIN',     'Secrétaire général',                 '{coordination,planning,rédaction}', 30);
+ (15, 'a0000000-0000-4000-8000-000000000015', 'admin.chef@demo.uec.tn',     'Mohamed Jlassi',     'COORDINATOR', 'ADMIN',     'Secrétaire général',                 '{coordination,planning,rédaction}', 30),
+ (16, 'a0000000-0000-4000-8000-000000000016', 'staff@demo.uec.tn',          'Sami Gharbi',        'STAFF',       NULL,        'Staff — logistique & événements',    '{logistique,événementiel,accueil}', 25);
 
 INSERT INTO auth.users (
   instance_id, id, aud, role, email, encrypted_password, email_confirmed_at,
@@ -636,6 +638,64 @@ JOIN public.department_members dm ON dm.user_id = p.id
 JOIN public.departments d ON d.id = dm.department_id AND d.code = 'DESIGN_STUDIO'
 WHERE p.role = 'MEMBER' AND p.email LIKE '%@demo.uec.tn'
 ON CONFLICT (user_id, period_type, period_start) DO NOTHING;
+
+-- ----------------------------------------------------------------------------
+-- 6b. STAFF — tasks handed out directly by the administration
+-- ----------------------------------------------------------------------------
+DO $$
+DECLARE
+  v_staff uuid := 'a0000000-0000-4000-8000-000000000016';
+  v_admin_dept uuid;
+  v_task uuid;
+  r record;
+BEGIN
+  SELECT id INTO v_admin_dept FROM public.departments WHERE code = 'ADMIN';
+  FOR r IN SELECT * FROM (VALUES
+    -- title, description, status, progress, created (days ago), deadline (days), completed (days ago), complexity, hours, priority, creator idx
+    ('Logistique de l''assemblée générale', 'Réserver la salle, le matériel son et organiser l''accueil des membres.', 'IN_PROGRESS', 40, 6, 3::numeric, NULL::numeric, 3, 6, 'HIGH', 1),
+    ('Badges et liste d''émargement de l''AG', 'Imprimer les badges et préparer la liste d''émargement par département.', 'TODO', 0, 2, 6, NULL, 2, 3, 'MEDIUM', 2),
+    ('Inventaire du matériel du local', 'Recenser le matériel (caméras, micros, trépieds) et signaler les pièces manquantes.', 'IN_PROGRESS', 75, 9, -1, NULL, 2, 4, 'MEDIUM', 2),
+    ('Accueil des invités du tournoi', 'Coordonner l''accueil des invités et des partenaires le jour J.', 'COORDINATOR_REVIEW', 100, 12, 1, NULL, 3, 5, 'HIGH', 1),
+    ('Commande des fournitures du trimestre', 'Comparer trois devis et passer la commande validée.', 'APPROVED', 100, 40, -30, 31, 2, 3, 'LOW', 2),
+    ('Organisation de la journée d''intégration', 'Programme, réservations et communication interne de la journée.', 'APPROVED', 100, 28, -18, 19, 4, 10, 'HIGH', 1)
+  ) AS t(title, descr, status, progress, created_ago, deadline_in, completed_ago, complexity, hours, priority, creator)
+  LOOP
+    INSERT INTO public.tasks (
+      department_id, title, description, acceptance_criteria, priority, status, start_date, deadline,
+      created_by, coordinator_id, created_at, updated_at, complexity, estimated_hours, progress, required_skills, completed_at
+    ) VALUES (
+      v_admin_dept, r.title, r.descr, 'Tâche confiée par l''administration — compte rendu attendu à la clôture.',
+      r.priority, r.status, (now() - (r.created_ago || ' days')::interval)::date,
+      now() + (r.deadline_in || ' days')::interval,
+      ('a0000000-0000-4000-8000-00000000000' || r.creator)::uuid,
+      (SELECT coordinator_id FROM public.departments WHERE id = v_admin_dept),
+      now() - (r.created_ago || ' days')::interval,
+      now() - (COALESCE(r.completed_ago, 0) || ' days')::interval,
+      r.complexity, r.hours, r.progress, '{logistique}',
+      CASE WHEN r.completed_ago IS NULL THEN NULL ELSE now() - (r.completed_ago || ' days')::interval END
+    ) RETURNING id INTO v_task;
+    INSERT INTO public.task_assignees (task_id, user_id, assigned_at)
+    VALUES (v_task, v_staff, now() - (r.created_ago || ' days')::interval + interval '10 minutes');
+    IF r.status = 'COORDINATOR_REVIEW' THEN
+      INSERT INTO public.task_submissions (task_id, submitted_by, title, description, status, created_at)
+      VALUES (v_task, v_staff, 'Compte rendu de l''accueil', 'Liste des invités accueillis et points d''amélioration.', 'PENDING_COORDINATOR', now() - interval '6 hours');
+    END IF;
+  END LOOP;
+
+  INSERT INTO public.evaluations (user_id, evaluator_id, department_id, period_type, period_start, period_end,
+    quality_score, collaboration_score, autonomy_score, objective_score, final_score, metrics,
+    strengths, improvements, comment, created_at)
+  VALUES (v_staff, 'a0000000-0000-4000-8000-000000000002', NULL, 'MONTHLY',
+    (date_trunc('month', now()) - interval '1 month')::date,
+    (date_trunc('month', now()) - interval '1 day')::date,
+    4, 5, 4, 74, 79.4, jsonb_build_object('source', 'demo'),
+    'Très fiable sur la logistique et toujours disponible le jour J',
+    'Prévenir plus tôt quand une tâche risque de prendre du retard',
+    'Bon mois : la journée d''intégration a été un succès.',
+    date_trunc('month', now()) + interval '1 day')
+  ON CONFLICT (user_id, period_type, period_start) DO NOTHING;
+END
+$$;
 
 -- ----------------------------------------------------------------------------
 -- 7. ANNOUNCEMENTS & DOCUMENT FOLDERS

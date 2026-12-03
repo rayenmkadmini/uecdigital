@@ -42,6 +42,7 @@ Après un changement des fichiers de `public/brand/`, incrémenter `VERSION` dan
 | Manager général | `MANAGER` | Supervision globale, approbation finale, évaluations, rapports. Ne peut pas créer de Super Admin. |
 | Chef de département | `COORDINATOR` + `departments.coordinator_id` | Son département : tâches, première validation, réunions, évaluations, rapports. |
 | Collaborateur | `MEMBER` | Ses tâches, ses réunions, les documents partagés, ses statistiques. |
+| Staff | `STAFF` | Reçoit ses tâches directement de l'administration (sans département obligatoire), met à jour leur avancement (paliers 0-25-50-75-100 % + note) et suit son évaluation dans « Mon évaluation ». |
 
 Toutes les règles d'accès sont appliquées **dans la base** (Row Level Security + triggers) ; l'interface
 ne fait que refléter ces droits.
@@ -62,7 +63,8 @@ Variables : voir [`.env.example`](.env.example). Seules `NEXT_PUBLIC_SUPABASE_UR
 ### Base de données
 
 Les migrations se trouvent dans `supabase/migrations/`. La migration de la plateforme
-(`20261202090000_digital_manager_platform.sql`) est **idempotente** et s'applique après les migrations existantes.
+(`20261202090000_digital_manager_platform.sql`) est **idempotente** et s'applique après les migrations existantes,
+suivie de `20261203110000_staff_role.sql` (rôle Staff).
 
 ```bash
 # Projet Supabase de staging / nouveau projet
@@ -94,6 +96,7 @@ Mot de passe commun : `Demo@2026!`
 | `design.chef@demo.uec.tn` | Chef — Design |
 | `media.chef@demo.uec.tn` | Chef — Media |
 | `admin.chef@demo.uec.tn` | Chef — Administration |
+| `staff@demo.uec.tn` | Staff (tâches confiées par l'administration) |
 | `yassine.hamdi@`, `salma.bouzid@`, `omar.chaabane@`, `hamza.khelifi@`, `nour.saidi@`, `aziz.feki@`, `lina.mejri@`, `fares.ayari@`, `rim.belhadj@demo.uec.tn` | Collaborateurs |
 
 Le seed crée 45 tâches réparties sur tous les statuts (terminées à temps / en retard, en révision,

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useMemo, useRef, useState, useTransition } from "react";
+import React, { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Badge } from "@/components/ui/badge";
@@ -10,6 +10,7 @@ import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { Progress, Section, inputClass } from "@/components/ui/extras";
 import { useToast } from "@/components/ui/toast";
 import { TaskFormModal } from "@/components/tasks/task-form-modal";
+import { ProgressUpdater } from "@/components/tasks/progress-updater";
 import { DeliverableModal, ReasonModal } from "@/components/tasks/workflow-modals";
 import { UploadButton } from "@/components/documents/upload";
 import { DocumentPreviewModal, downloadDocument, type PreviewTarget } from "@/components/documents/document-preview";
@@ -18,7 +19,6 @@ import {
   deleteTaskAction,
   deleteTaskCommentAction,
   reviewTaskAction,
-  updateTaskProgressAction,
   updateTaskStatusAction,
 } from "@/app/actions/tasks";
 import {
@@ -70,6 +70,8 @@ interface TaskDetailProps {
   canManage: boolean;
   isExecutive: boolean;
   manageableDepartmentIds: string[];
+  /** Open the "send deliverable" dialog right away (link from the staff space). */
+  openDeliverable?: boolean;
 }
 
 const FIELD_LABELS: Record<string, string> = {
@@ -93,6 +95,7 @@ export function TaskDetail({
   canManage,
   isExecutive,
   manageableDepartmentIds,
+  openDeliverable = false,
 }: TaskDetailProps) {
   const router = useRouter();
   const { showToast } = useToast();
@@ -101,9 +104,19 @@ export function TaskDetail({
   const [editOpen, setEditOpen] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [deliverableOpen, setDeliverableOpen] = useState(false);
+  // Opened after mount (the dialog is a portal: never rendered on the server)
+  useEffect(() => {
+    if (
+      openDeliverable &&
+      detail.task.assignees.some((a) => a.user_id === currentUserId) &&
+      ["BACKLOG", "TODO", "IN_PROGRESS", "REVISION_REQUIRED"].includes(detail.task.status)
+    ) {
+      setDeliverableOpen(true);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const [reason, setReason] = useState<null | "REVISION" | "REJECT">(null);
   const [preview, setPreview] = useState<PreviewTarget | null>(null);
-  const [progress, setProgress] = useState(task.progress);
 
   const peopleById = useMemo(() => new Map(people.map((p) => [p.id, p])), [people]);
   const isAssignee = task.assignees.some((a) => a.user_id === currentUserId);
@@ -327,30 +340,17 @@ export function TaskDetail({
 
         <aside className="space-y-6">
           <Section title="Pilotage" bodyClassName="space-y-4">
-            <div className="space-y-1.5">
-              <div className="flex items-center justify-between text-xs">
-                <span className="text-slate-400">Avancement</span>
-                <span className="font-bold text-white">{progress} %</span>
-              </div>
-              <Progress value={progress} size="md" />
-              {(isAssignee || canManage) && active && (
-                <div className="flex items-center gap-2 pt-1">
-                  <input
-                    type="range"
-                    min={0}
-                    max={100}
-                    step={5}
-                    value={progress}
-                    onChange={(e) => setProgress(Number(e.target.value))}
-                    className="flex-1 accent-[#CC0F18]"
-                    aria-label="Avancement"
-                  />
-                  <Button size="sm" variant="secondary" disabled={progress === task.progress || isPending} onClick={() => run(() => updateTaskProgressAction(task.id, progress))}>
-                    OK
-                  </Button>
+            {(isAssignee || canManage) && active ? (
+              <ProgressUpdater taskId={task.id} value={task.progress} />
+            ) : (
+              <div className="space-y-1.5">
+                <div className="flex items-center justify-between text-xs">
+                  <span className="text-slate-400">Avancement</span>
+                  <span className="font-bold text-white">{task.progress} %</span>
                 </div>
-              )}
-            </div>
+                <Progress value={task.progress} size="md" />
+              </div>
+            )}
 
             <div className="flex flex-col gap-2">
               {isAssignee && (task.status === "TODO" || task.status === "BACKLOG") && (

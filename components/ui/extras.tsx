@@ -187,6 +187,7 @@ export interface PickablePerson {
   avatar_url?: string | null;
   job_title?: string | null;
   department_name?: string | null;
+  role?: string | null;
 }
 
 export function PersonPicker({
@@ -260,7 +261,14 @@ export function PersonPicker({
               >
                 <Avatar name={p.full_name} src={p.avatar_url} size="sm" />
                 <span className="flex-1 min-w-0">
-                  <span className="block text-sm text-white truncate">{p.full_name}</span>
+                  <span className="flex items-center gap-1.5 text-sm text-white">
+                    <span className="truncate">{p.full_name}</span>
+                    {p.role === "STAFF" && (
+                      <span className="shrink-0 rounded border border-cyan-500/40 bg-cyan-500/10 px-1 text-[9px] font-bold uppercase tracking-wide text-cyan-300">
+                        Staff
+                      </span>
+                    )}
+                  </span>
                   <span className="block text-[11px] text-slate-500 truncate">
                     {[p.job_title, p.department_name].filter(Boolean).join(" · ") || "—"}
                   </span>

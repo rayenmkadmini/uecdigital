@@ -10,10 +10,12 @@ import type { User } from "@supabase/supabase-js";
  * - MANAGER     : general manager — supervises every department, final approvals
  * - COORDINATOR : head of department — manages his team and assigns work
  * - MEMBER      : collaborator — consults and completes his own tasks
+ * - STAFF       : staff member — receives his tasks directly from the administration,
+ *                 reports progress and follows his evaluation (no department required)
  */
-export type UserRole = "SUPER_ADMIN" | "MANAGER" | "COORDINATOR" | "MEMBER";
+export type UserRole = "SUPER_ADMIN" | "MANAGER" | "COORDINATOR" | "MEMBER" | "STAFF";
 
-export const ALL_ROLES: UserRole[] = ["SUPER_ADMIN", "MANAGER", "COORDINATOR", "MEMBER"];
+export const ALL_ROLES: UserRole[] = ["SUPER_ADMIN", "MANAGER", "COORDINATOR", "MEMBER", "STAFF"];
 export const EXECUTIVE_ROLES: UserRole[] = ["SUPER_ADMIN", "MANAGER"];
 export const LEADERSHIP_ROLES: UserRole[] = ["SUPER_ADMIN", "MANAGER", "COORDINATOR"];
 
@@ -23,6 +25,15 @@ export function isExecutiveRole(role: string | null | undefined): boolean {
 
 export function isLeadershipRole(role: string | null | undefined): boolean {
   return role === "SUPER_ADMIN" || role === "MANAGER" || role === "COORDINATOR";
+}
+
+export function isStaffRole(role: string | null | undefined): boolean {
+  return role === "STAFF";
+}
+
+/** Roles that are evaluated (everybody except the executives). */
+export function isEvaluatedRole(role: string | null | undefined): boolean {
+  return Boolean(role) && !isExecutiveRole(role);
 }
 
 export interface DepartmentRef {

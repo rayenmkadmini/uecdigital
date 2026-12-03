@@ -63,7 +63,11 @@ export const ROLE_META: Record<string, { label: string; short: string; variant: 
   MANAGER: { label: "Manager général", short: "Manager", variant: "gold" },
   COORDINATOR: { label: "Chef de département", short: "Chef", variant: "coordinator" },
   MEMBER: { label: "Collaborateur", short: "Collab.", variant: "member" },
+  STAFF: { label: "Staff", short: "Staff", variant: "cyan" },
 };
+
+/** Roles in display order (filters, selects). */
+export const ROLE_ORDER = ["SUPER_ADMIN", "MANAGER", "COORDINATOR", "MEMBER", "STAFF"] as const;
 
 export const MEETING_STATUS_META: Record<string, { label: string; variant: BadgeVariant }> = {
   SCHEDULED: { label: "Planifiée", variant: "blue" },

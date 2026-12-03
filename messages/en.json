@@ -33,7 +33,8 @@
     "documents": "Documents",
     "activity": "Activity log",
     "notifications": "Notifications",
-    "board": "Kanban"
+    "board": "Kanban",
+    "evaluation": "My evaluation"
   },
   "sections": {
     "general": "GENERAL",
@@ -305,6 +306,7 @@
     "meetings": "Meetings",
     "approvals": "Review",
     "documents": "Docs",
+    "evaluation": "Evaluation",
     "menu": "Menu"
   }
 }

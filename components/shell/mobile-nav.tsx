@@ -3,7 +3,7 @@
 import React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { LayoutDashboard, KanbanSquare, CalendarClock, ShieldCheck, FileStack, Menu, Plus } from "lucide-react";
+import { LayoutDashboard, KanbanSquare, CalendarClock, ShieldCheck, FileStack, Menu, Plus, Award } from "lucide-react";
 import { useAuth } from "@/lib/auth/auth-context";
 import { useTranslation } from "@/lib/i18n/context";
 import { cn } from "@/lib/utils";
@@ -24,6 +24,8 @@ export function MobileNav({ onOpenMenu }: { onOpenMenu: () => void }) {
     { href: "/dashboard/meetings", label: t("mobileNav.meetings"), icon: CalendarClock },
     leader
       ? { href: "/dashboard/approvals", label: t("mobileNav.approvals"), icon: ShieldCheck }
+      : role === "STAFF"
+      ? { href: "/dashboard/evaluation", label: t("mobileNav.evaluation"), icon: Award }
       : { href: "/dashboard/documents", label: t("mobileNav.documents"), icon: FileStack },
   ];
 

@@ -2,7 +2,7 @@
 
 import React, { useState, useTransition } from "react";
 import Link from "next/link";
-import { roleMeta } from "@/lib/labels";
+import { ROLE_ORDER, roleMeta } from "@/lib/labels";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -222,8 +222,8 @@ export function MembersView({
             <span>Membres & Gouvernance du Pôle Digital</span>
           </h1>
           <p className="text-xs text-slate-400 mt-1">
-            Gouvernance matricielle à 3 niveaux : Super Admin, Coordinateurs de pôle, Membres.
-            Données synchronisées en temps réel avec PostgreSQL ({members.length} membres répertoriés).
+            Rôles : Super Admin, Manager général, Chefs de département, Collaborateurs et Staff
+            (tâches confiées directement par l&apos;administration) — {members.length} membres répertoriés.
           </p>
         </div>
       </div>
@@ -242,7 +242,7 @@ export function MembersView({
 
         {/* Role Filters */}
         <div className="flex items-center gap-1.5 bg-uec-surface border border-uec-border p-1 rounded-lg overflow-x-auto">
-          {["ALL", "SUPER_ADMIN", "MANAGER", "COORDINATOR", "MEMBER"].map((r) => (
+          {["ALL", ...ROLE_ORDER].map((r) => (
             <button
               key={r}
               onClick={() => setRoleFilter(r)}
@@ -406,6 +406,7 @@ export function MembersView({
                     className="flex-1 bg-uec-elevated border border-uec-borderLight text-white text-xs rounded-lg px-3 py-2 focus:border-uec-red focus:outline-none"
                   >
                     <option value="MEMBER">Collaborateur</option>
+                    <option value="STAFF">Staff — tâches confiées par l&apos;administration</option>
                     <option value="COORDINATOR">Chef de département</option>
                     <option value="MANAGER">Manager général</option>
                     <option value="SUPER_ADMIN">Super Admin</option>
