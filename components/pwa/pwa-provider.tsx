@@ -35,6 +35,8 @@ interface PwaContextValue {
   online: boolean;
   updateReady: boolean;
   applyUpdate: () => void;
+  /** Technical summary shown in the install guide (helps support). */
+  diagnostics: () => string;
 }
 
 const PwaContext = createContext<PwaContextValue | null>(null);
@@ -159,22 +161,36 @@ export function PwaProvider({ children }: { children: React.ReactNode }) {
    * Installs directly, in this order:
    * 1. the browser's deferred install prompt (Chrome / Edge / Brave / Samsung / Android) — reliable;
    * 2. the Web Install API — `navigator.install({ manifest })` (current Chromium), falling back
-   *    to the older `navigator.install()` shape. A pending promise means the browser's dialog is
-   *    open; any refusal (private window, unsupported…) runs `onNoDialog` so the click never
-   *    "does nothing".
+   *    to the older `navigator.install()` shape.
+   * Any refusal returns "unavailable"; if the browser shows nothing within 2 s (some Android /
+   * Brave builds expose the API without any UI), `onNoDialog` runs so the click never "does nothing".
    * Must be called synchronously from a click (user activation).
    */
   const promptInstall = useCallback(
     async (onNoDialog?: () => void): Promise<"accepted" | "dismissed" | "unavailable"> => {
+      // Safety net: if the browser shows nothing within 2 s, explain how to install instead.
+      let settled = false;
+      const watchdog = window.setTimeout(() => {
+        if (!settled) onNoDialog?.();
+      }, 2000);
+      const done = <T,>(v: T) => {
+        settled = true;
+        window.clearTimeout(watchdog);
+        return v;
+      };
+
       const evt = window.__uecInstallPrompt;
       if (evt) {
+        // The deferred prompt always shows the browser's dialog: no safety net needed.
+        settled = true;
+        window.clearTimeout(watchdog);
         try {
           await evt.prompt();
           const choice = await evt.userChoice;
           window.__uecInstallPrompt = null;
           setCanPrompt(false);
           if (choice.outcome === "accepted") setIsInstalled(true);
-          return choice.outcome;
+          return done(choice.outcome);
         } catch {
           window.__uecInstallPrompt = null;
           setCanPrompt(false);
@@ -190,28 +206,40 @@ export function PwaProvider({ children }: { children: React.ReactNode }) {
         const attempt = async (args: unknown[]) => {
           await nav.install!(...args);
           setIsInstalled(true);
-          return "accepted" as const;
+          return done("accepted" as const);
         };
         try {
           return await attempt([{ manifest }]);
         } catch (err) {
           const name = (err as DOMException)?.name;
-          if (name === "AbortError") return "dismissed";
+          if (name === "AbortError") return done("dismissed" as const);
           if (name === "TypeError") {
             try {
               return await attempt([]);
             } catch (err2) {
-              if ((err2 as DOMException)?.name === "AbortError") return "dismissed";
+              if ((err2 as DOMException)?.name === "AbortError") return done("dismissed" as const);
             }
           }
-          onNoDialog?.();
-          return "unavailable";
+          return done("unavailable" as const);
         }
       }
-      return "unavailable";
+      return done("unavailable" as const);
     },
     []
   );
+
+  const diagnostics = useCallback(() => {
+    const nav = navigator as InstallCapableNavigator;
+    const ua = navigator.userAgent;
+    const version = ua.match(/(Edg|Chrome|CriOS|Firefox|Version)\/(\d+)/)?.slice(1).join(" ") ?? "?";
+    return [
+      `${browser} ${version} · ${platform}`,
+      `invite native : ${window.__uecInstallPrompt ? "prête" : "non"}`,
+      `API install : ${typeof nav.install === "function" ? "oui" : "non"}`,
+      `service worker : ${navigator.serviceWorker?.controller ? "actif" : "inactif"}`,
+      `https : ${window.isSecureContext ? "oui" : "non"}`,
+    ].join(" · ");
+  }, [browser, platform]);
 
   const applyUpdate = useCallback(() => {
     const waiting = registration.current?.waiting;
@@ -220,7 +248,7 @@ export function PwaProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   return (
-    <PwaContext.Provider value={{ canPrompt, browser, isInstalled, platform, promptInstall, online, updateReady, applyUpdate }}>
+    <PwaContext.Provider value={{ canPrompt, browser, isInstalled, platform, promptInstall, online, updateReady, applyUpdate, diagnostics }}>
       {children}
     </PwaContext.Provider>
   );
