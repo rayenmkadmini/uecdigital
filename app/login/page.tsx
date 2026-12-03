@@ -26,6 +26,7 @@ import {
 } from "lucide-react";
 import { InstallAppButton } from "@/components/pwa/install-button";
 import { BrandLoader } from "@/components/ui/brand-loader";
+import { LedLogo } from "@/components/brand/led-logo";
 import { useTheme } from "@/lib/theme/theme-context";
 import { cn } from "@/lib/utils";
 
@@ -221,16 +222,6 @@ function LoginForm() {
         </Button>
       </form>
 
-      <div className="flex items-center gap-3 text-[11px] text-slate-500">
-        <span className="h-px flex-1 bg-uec-border" />
-        ou
-        <span className="h-px flex-1 bg-uec-border" />
-      </div>
-
-      <div className="space-y-1.5">
-        <InstallAppButton variant="login" />
-        <p className="text-[11px] text-center text-slate-500">Plein écran · icône sur l&apos;écran d&apos;accueil · ouverture instantanée</p>
-      </div>
     </div>
   );
 }
@@ -242,125 +233,90 @@ export default function LoginPage() {
   useEffect(() => setHello(greeting()), []);
 
   const features = [
-    { icon: <KanbanSquare size={18} />, title: "Tâches & Kanban", text: "Validation à deux niveaux, glisser-déposer" },
-    { icon: <CalendarClock size={18} />, title: "Réunions", text: "Procès-verbaux, décisions, tâches générées" },
-    { icon: <TrendingUp size={18} />, title: "Performance", text: "Score pondéré par la complexité" },
+    { icon: <KanbanSquare size={15} />, text: "Tâches & Kanban" },
+    { icon: <CalendarClock size={15} />, text: "Réunions & PV" },
+    { icon: <TrendingUp size={15} />, text: "Performance" },
   ];
 
-  const switcher = (onRed: boolean) => (
-    <div className="flex items-center gap-1.5">
-      {(["fr", "ar", "en"] as const).map((lang) => (
-        <button
-          key={lang}
-          onClick={() => setLocale(lang)}
-          className={cn(
-            "text-[11px] h-7 min-w-[2rem] px-2 rounded-lg font-bold transition-all",
-            onRed
-              ? locale === lang
-                ? "bg-[#ffffff] text-[#CC0F18]"
-                : "bg-[#ffffff]/15 text-[#ffffff] hover:bg-[#ffffff]/25"
-              : locale === lang
-                ? "bg-uec-red text-on-accent"
-                : "text-slate-400 hover:text-uec-red bg-uec-surface border border-uec-border"
-          )}
-        >
-          {lang.toUpperCase()}
-        </button>
-      ))}
-      <button
-        type="button"
-        onClick={toggleTheme}
-        className={cn(
-          "h-7 w-7 flex items-center justify-center rounded-lg transition-colors",
-          onRed ? "bg-[#ffffff]/15 text-[#ffffff] hover:bg-[#ffffff]/25" : "bg-uec-surface border border-uec-border text-slate-400 hover:text-uec-red"
-        )}
-        aria-label={resolvedTheme === "dark" ? t("theme.light") : t("theme.dark")}
-      >
-        {resolvedTheme === "dark" ? <Sun size={14} /> : <Moon size={14} />}
-      </button>
-    </div>
-  );
-
   return (
-    <div className="min-h-[100dvh] flex flex-col lg:grid lg:grid-cols-[1.1fr_1fr] bg-uec-red lg:bg-uec-bg">
+    <div className="relative min-h-[100dvh] overflow-hidden bg-[#09090b] text-[#fafafa] flex flex-col">
       <style>{`@keyframes shake{10%,90%{transform:translateX(-1px)}20%,80%{transform:translateX(3px)}30%,50%,70%{transform:translateX(-6px)}40%,60%{transform:translateX(6px)}}`}</style>
 
-      {/* ───────── Brand panel (red) ───────── */}
-      <section className="relative overflow-hidden bg-gradient-to-br from-uec-red via-uec-red to-uec-redHover text-on-accent">
-        {/* decorative shapes + logo watermark */}
-        <span className="pointer-events-none absolute -right-24 -top-24 h-80 w-80 rounded-full bg-[#ffffff]/10" aria-hidden />
-        <span className="pointer-events-none absolute -left-24 bottom-[-6rem] h-72 w-72 rounded-full bg-[#000000]/10" aria-hidden />
-        <div className="pointer-events-none absolute -right-20 bottom-[-4rem] hidden lg:block h-[30rem] w-[30rem] opacity-[0.07] rotate-[-12deg]" aria-hidden>
-          <Image src="/brand/uec-logo.webp" alt="" fill sizes="480px" className="object-contain" />
+      {/* Moving red light (aurora) + fading grid */}
+      <div aria-hidden className="pointer-events-none absolute inset-0">
+        <div className="aurora-blob h-[36rem] w-[36rem] -top-56 -left-44 bg-[#CC0F18]/60" style={{ animation: "aurora-drift-1 16s ease-in-out infinite" }} />
+        <div className="aurora-blob h-[30rem] w-[30rem] top-1/3 -right-52 bg-[#ff2d3c]/35" style={{ animation: "aurora-drift-2 19s ease-in-out infinite" }} />
+        <div className="aurora-blob h-[28rem] w-[28rem] -bottom-48 left-[15%] bg-[#7a0a10]/70" style={{ animation: "aurora-drift-3 22s ease-in-out infinite" }} />
+        <div className="absolute inset-0 aurora-grid" />
+        <div className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-[#09090b] to-transparent" />
+      </div>
+
+      {/* Top bar */}
+      <header className="relative z-10 flex items-center justify-between gap-3 px-5 pt-[calc(1rem+env(safe-area-inset-top))] lg:px-10 lg:pt-8">
+        <span className="text-[10px] sm:text-[11px] font-bold uppercase tracking-[0.28em] text-[#ffffff]/70">UEC · Pôle Digital</span>
+        <div className="flex items-center gap-1.5">
+          {(["fr", "ar", "en"] as const).map((lang) => (
+            <button
+              key={lang}
+              onClick={() => setLocale(lang)}
+              className={cn(
+                "text-[11px] h-7 min-w-[2rem] px-2 rounded-lg font-bold transition-all",
+                locale === lang ? "bg-[#ffffff] text-[#CC0F18]" : "bg-[#ffffff]/10 text-[#ffffff]/80 hover:bg-[#ffffff]/20"
+              )}
+            >
+              {lang.toUpperCase()}
+            </button>
+          ))}
+          <button
+            type="button"
+            onClick={toggleTheme}
+            className="h-7 w-7 flex items-center justify-center rounded-lg bg-[#ffffff]/10 text-[#ffffff]/80 hover:bg-[#ffffff]/20"
+            aria-label={resolvedTheme === "dark" ? t("theme.light") : t("theme.dark")}
+          >
+            {resolvedTheme === "dark" ? <Sun size={14} /> : <Moon size={14} />}
+          </button>
         </div>
+      </header>
 
-        <div className="relative h-full flex flex-col px-6 pt-[calc(1rem+env(safe-area-inset-top))] pb-14 lg:p-14">
-          <div className="flex items-center justify-between lg:hidden">
-            <span className="text-[11px] font-bold uppercase tracking-[0.25em] opacity-85">UEC · Pôle Digital</span>
-            {switcher(true)}
-          </div>
+      {/* Centre */}
+      <main className="relative z-10 flex-1 flex flex-col items-center justify-center px-5 py-8">
+        <LedLogo size={112} priority className="lg:scale-110" />
+        <h1 className="mt-9 text-[2rem] sm:text-[2.5rem] font-extrabold tracking-tight leading-none bg-gradient-to-b from-[#ffffff] to-[#ffb4b9] bg-clip-text text-transparent">
+          Digital Manager
+        </h1>
+        <p className="mt-2 text-sm text-[#ffffff]/60 text-center">{t("brand.tagline")}</p>
 
-          {/* Mobile: centred hero · Desktop: header row */}
-          <div className="mt-6 lg:mt-0 flex flex-col items-center text-center lg:flex-row lg:items-center lg:text-left rtl:lg:text-right gap-4">
-            <div className="relative h-28 w-28 lg:h-20 lg:w-20 shrink-0 drop-shadow-[0_14px_28px_rgba(0,0,0,0.35)] animate-fade-up">
-              <Image src="/brand/uec-logo.webp" alt="UEC" fill sizes="112px" className="object-contain" priority />
-            </div>
-            <div>
-              <p className="hidden lg:block text-[11px] font-bold uppercase tracking-[0.25em] opacity-85">UEC · Pôle Digital</p>
-              <h1 className="text-[1.75rem] lg:text-4xl font-extrabold leading-tight">Digital Manager</h1>
-              <p className="text-xs lg:text-sm opacity-85 mt-1">{t("brand.tagline")}</p>
-            </div>
-          </div>
-
-          <div className="mt-5 flex flex-wrap justify-center lg:justify-start gap-1.5">
-            {DEPARTMENTS.map((d) => (
-              <span key={d} className="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-[#ffffff]/15 border border-[#ffffff]/15">
-                {d}
-              </span>
-            ))}
-          </div>
-
-          <div className="hidden lg:block mt-auto pt-12 space-y-7 max-w-lg">
-            <p className="text-3xl font-bold leading-snug">
-              Planifiez, exécutez, suivez et évaluez le travail de toute l&apos;équipe Digital.
+        <section className="mt-8 w-full max-w-[25rem] rounded-[1.75rem] border border-[#ffffff]/10 bg-uec-surface/95 backdrop-blur-xl p-6 sm:p-7 shadow-[0_30px_80px_-24px_rgba(204,15,24,0.6)] animate-fade-up">
+          <div className="mb-5 space-y-1">
+            <p className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.16em] text-uec-red min-h-[1rem]">
+              <Sparkles size={13} /> {hello ? `${hello} 👋` : "\u00a0"}
             </p>
-            <div className="grid grid-cols-3 gap-3">
-              {features.map((f) => (
-                <div key={f.title} className="rounded-2xl bg-[#ffffff]/10 border border-[#ffffff]/15 p-4 backdrop-blur-sm">
-                  <span className="h-9 w-9 rounded-xl bg-[#ffffff] text-[#CC0F18] flex items-center justify-center">{f.icon}</span>
-                  <p className="mt-3 text-sm font-bold">{f.title}</p>
-                  <p className="mt-1 text-[11px] opacity-85 leading-snug">{f.text}</p>
-                </div>
-              ))}
-            </div>
-            <p className="text-xs opacity-75">© 2021 — 2026 Union des Étudiants Clubistes (UEC)</p>
+            <h2 className="text-xl font-extrabold text-white">Connexion à votre espace</h2>
           </div>
-        </div>
-      </section>
-
-      {/* ───────── Form (white / dark sheet) ───────── */}
-      <section className="relative z-10 flex-1 -mt-8 lg:mt-0 rounded-t-[2rem] lg:rounded-none bg-uec-bg px-5 pt-7 pb-[calc(1.75rem+env(safe-area-inset-bottom))] lg:p-12 flex flex-col">
-        <div className="hidden lg:flex justify-end">{switcher(false)}</div>
-
-        <div className="w-full max-w-[26rem] mx-auto my-auto lg:py-10 space-y-6">
-          <div className="space-y-1.5">
-            <p className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.18em] text-uec-red min-h-[1rem]">
-              <Sparkles size={13} /> {hello ? `${hello} 👋` : " "}
-            </p>
-            <h2 className="text-2xl font-extrabold text-white">Connexion à votre espace</h2>
-            <p className="text-sm text-slate-400">{t("auth.loginSubtitle")}</p>
-          </div>
-
-          <Suspense fallback={<div className="py-10"><BrandLoader size={56} /></div>}>
+          <Suspense fallback={<div className="py-8"><BrandLoader size={52} /></div>}>
             <LoginForm />
           </Suspense>
+        </section>
 
-          <p className="flex items-center justify-center gap-1.5 text-[11px] text-slate-500">
-            <ShieldCheck size={13} className="text-emerald-500" /> Connexion chiffrée · accès selon votre rôle
-          </p>
-          <p className="lg:hidden text-center text-[11px] text-slate-500">© 2021 — 2026 Union des Étudiants Clubistes (UEC)</p>
+        <div className="mt-6 flex flex-col items-center gap-4">
+          <InstallAppButton variant="glass" />
+          <ul className="hidden sm:flex items-center gap-5 text-[12px] text-[#ffffff]/55">
+            {features.map((f) => (
+              <li key={f.text} className="flex items-center gap-1.5">
+                <span className="text-[#ff6b73]">{f.icon}</span>
+                {f.text}
+              </li>
+            ))}
+          </ul>
         </div>
-      </section>
+      </main>
+
+      <footer className="relative z-10 px-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] text-center space-y-1">
+        <p className="flex items-center justify-center gap-1.5 text-[11px] text-[#ffffff]/50">
+          <ShieldCheck size={13} className="text-[#22c55e]" /> Connexion chiffrée · accès selon votre rôle
+        </p>
+        <p className="text-[10px] text-[#ffffff]/35">Rédaction · Design · Media · Administration — © 2021-2026 UEC</p>
+      </footer>
     </div>
   );
 }

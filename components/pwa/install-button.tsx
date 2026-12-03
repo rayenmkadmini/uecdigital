@@ -21,7 +21,7 @@ import { useTranslation } from "@/lib/i18n/context";
 import { cn } from "@/lib/utils";
 import { usePwa, type InstallBrowser, type InstallPlatform } from "./pwa-provider";
 
-type Variant = "header" | "card" | "login" | "menu";
+type Variant = "header" | "card" | "login" | "menu" | "glass";
 
 interface Step {
   icon: React.ReactNode;
@@ -56,6 +56,7 @@ function guideSteps(platform: InstallPlatform, browser: InstallBrowser): { title
         { icon: browser === "samsung" ? <MenuIcon size={16} /> : <MoreVertical size={16} />, text: <>Ouvrez le menu <b>{browser === "samsung" ? "≡" : "⋮"}</b> du navigateur</> },
         { icon: <Smartphone size={16} />, text: <>Touchez <b>« Installer l&apos;application »</b> (ou « Ajouter à l&apos;écran d&apos;accueil »)</> },
         { icon: <CheckCircle2 size={16} />, text: <>Confirmez : l&apos;icône UEC apparaît et l&apos;app s&apos;ouvre en plein écran</> },
+        { icon: <Smartphone size={16} />, text: <>Déjà une icône UEC Digital avec le petit logo Chrome ? Supprimez-la (appui long → <b>Supprimer</b>), puis recommencez</> },
       ],
     };
   }
@@ -160,6 +161,19 @@ export function InstallAppButton({ variant = "header", className, onDone }: { va
           {busy ? <Loader2 size={15} className="animate-spin" /> : <Smartphone size={15} />} {t("pwa.install")}
         </span>
         <span className="block text-[11px] opacity-85 mt-1 leading-snug">Plein écran · icône d&apos;accueil · hors ligne</span>
+      </button>
+    ) : variant === "glass" ? (
+      <button
+        type="button"
+        onClick={onClick}
+        className={cn(
+          "group inline-flex items-center gap-2 rounded-full border border-[#ffffff]/15 bg-[#ffffff]/10 px-4 py-2 text-xs font-semibold text-[#ffffff] backdrop-blur-md hover:bg-[#ffffff]/20 transition-colors",
+          className
+        )}
+      >
+        {busy ? <Loader2 size={14} className="animate-spin" /> : <Download size={14} className="transition-transform group-hover:translate-y-0.5" />}
+        {t("pwa.install")}
+        {ready && <span className="h-2 w-2 rounded-full bg-[#22c55e] animate-pulse" aria-hidden />}
       </button>
     ) : variant === "login" ? (
       <Button type="button" variant="outline" className={cn("w-full h-11", className)} onClick={onClick}>

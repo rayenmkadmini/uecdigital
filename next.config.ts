@@ -1,6 +1,10 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  // Render <title>, icons and <link rel="manifest"> inside <head> for every visitor.
+  // Next 15 "streams" metadata into <body> for regular browsers by default, and Chrome
+  // only reads the manifest from <head> → "no-manifest" → the app was never installable.
+  htmlLimitedBots: /.*/,
   reactStrictMode: true,
   poweredByHeader: false,
   compress: true,
