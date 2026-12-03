@@ -9,6 +9,7 @@ import { ThemeProvider, themeInitScript, type ThemePreference } from "@/lib/them
 import { PwaProvider, installPromptCaptureScript } from "@/components/pwa/pwa-provider";
 import { ConnectivityBanner } from "@/components/pwa/connectivity-banner";
 import { InstallBanner } from "@/components/pwa/install-banner";
+import { SplashScreen, splashInitScript } from "@/components/brand/splash-screen";
 import { NavProgress } from "@/components/shell/nav-progress";
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://uecdigital.vercel.app";
@@ -67,6 +68,7 @@ export default async function RootLayout({
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
         <script dangerouslySetInnerHTML={{ __html: installPromptCaptureScript }} />
+        <script dangerouslySetInnerHTML={{ __html: splashInitScript }} />
       </head>
       <body className="bg-uec-bg text-uec-text min-h-screen antialiased">
         <ThemeProvider initialTheme={initialTheme}>
@@ -80,6 +82,7 @@ export default async function RootLayout({
                   <ConnectivityBanner />
                   {children}
                   <InstallBanner />
+                  <SplashScreen />
                 </ToastProvider>
               </AuthProvider>
             </PwaProvider>
